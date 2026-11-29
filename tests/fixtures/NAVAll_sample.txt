@@ -1,0 +1,16 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date
+
+Open Ended Schemes(Equity Scheme - Large Cap Fund)
+
+Example Mutual Fund
+
+100001;INF000A01AA1;-;Example Large Cap Fund - Direct Plan - Growth;123.4567;26-Nov-2026
+100002;INF000A01AB2;INF000A01AC3;Example Large Cap Fund - Direct Plan - IDCW;45.10;26-Nov-2026
+100003;INF000A01AD4;-;Example Large Cap Fund - Regular Plan - Growth;1,110.25;26-Nov-2026
+
+Open Ended Schemes(Other Scheme - Index Funds)
+
+Second Mutual Fund
+
+100004;INF000B01AA1;-;Second Nifty Next 50 Index Fund - Direct Growth;18.50;25-Nov-2026
+100005;-;-;Second Nifty 50 ETF;250.00;N.A.

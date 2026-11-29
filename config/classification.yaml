@@ -1,0 +1,142 @@
+# How raw AMFI scheme data is turned into clean groups used by the rules.
+# Order matters in every list: the first matching rule wins. Patterns are case-insensitive regular expressions.
+# When SEBI renames or adds categories, add a line to category_aliases.
+
+# AMFI category text (after "Equity Scheme - " etc.) -> standard name used in rules.yaml
+category_aliases:
+  "Balanced Advantage Fund/ Dynamic Asset Allocation": "Dynamic Asset Allocation or Balanced Advantage"
+  "Dynamic Asset Allocation or Balanced Advantage": "Dynamic Asset Allocation or Balanced Advantage"
+  "ELSS- Tax Saver Fund": "ELSS"
+  "ELSS": "ELSS"
+  "Multi Asset Allocation Fund": "Multi Asset Allocation"
+  "Equity Savings Fund": "Equity Savings"
+  "Short Term Fund": "Short Duration Fund"
+  "Ultra Short Term Fund": "Ultra Short Duration Fund"
+  "Dynamic Term Fund": "Dynamic Bond"
+  "Banking and PSU Debt Fund": "Banking and PSU Fund"
+  "Medium Term Fund": "Medium Duration Fund"
+  "Sectoral Fund": "Sectoral/ Thematic"
+  "Thematic Fund": "Sectoral/ Thematic"
+  "Sectoral/ Thematic": "Sectoral/ Thematic"
+  "Other  ETFs": "Other ETFs"
+  "Other ETF": "Other ETFs"
+  "Equity ETF": "Other ETFs"
+  "Fund of Funds Scheme (Domestic)": "FoF Domestic"
+  "FoF Domestic": "FoF Domestic"
+  "Fund of Funds investing overseas": "FoF Overseas"
+  "FoF Overseas": "FoF Overseas"
+  "Equity Funds": "Index Funds"
+  "Index Funds": "Index Funds"
+  "Debt Funds": "Index Funds (Debt)"
+
+# Plan/option detection on the full NAV name. One row per scheme is kept, in this priority.
+plan_priority:
+  - {name: "Direct - Growth", when: "direct.*(?:growth|cumulative)|(?:growth|cumulative).*direct"}
+  - {name: "Direct - Growth", when: "direct"}
+  - {name: "ETF (exchange traded)", when_category: "ETF"}
+  - {name: "Growth (only plan listed)", when: "growth|cumulative"}
+  - {name: "Growth (only plan listed)", when: "."}   # a scheme that publishes a single plan without plan words
+# Payout / dividend options are skipped; names like "Dividend Yield" or "Stable Dividend 50 ETF" are kept.
+exclude_option: "idcw|bonus|payout|reinvest|income distribution|cash option|unclaimed|(?:-|\\b(?:monthly|quarterly|weekly|daily|annual|half yearly|regular|direct|plan))\\s*dividend(?! yield| opportunit| leader)|dividend\\s*(?:option|plan|payout|reinvest|-|$)"
+
+# Name patterns used for index funds, ETFs and FoFs (to find what they track)
+name_rules:
+  - {pattern: '\bgold\b', asset: Gold, cap: Gold}
+  - {pattern: 'silver', asset: Silver, cap: Silver}
+  - {pattern: 'nasdaq|s&p ?500|\bus\b|u\.s\.|global|world|hang seng|japan|china|overseas|international|emerging|europe|taiwan|fang|developed', asset: International, cap: International}
+  - {pattern: 'gilt|sdl|g-sec|gsec|bond|crisil|liquid|money market|1d rate|overnight|t-bill|treasury|debt|target maturity|corporate', asset: Debt, cap: "Not applicable (debt)"}
+  - {pattern: 'income plus arbitrage', asset: Hybrid, cap: "Debt + arbitrage"}
+  - {pattern: 'multi.?asset|asset allocat|balanced|hybrid|dynamic', asset: Hybrid, cap: "Mixed (hybrid)", only_fof: true}
+  - {pattern: 'diversified equity|all cap', cap: "Broad market (all caps)"}
+  - {pattern: 'flexicap|flexi cap', cap: "Flexi cap (any mix)"}
+  - {pattern: 'msci india', cap: "Large & Mid cap"}
+  - {pattern: 'sector leaders|business groups', cap: "Large cap"}
+  - {pattern: 'bharat 22|ipo|hospital|internet|insurance|niftyit|multi sector|bank|\bit\b|tech|pharma|health|psu|infra|energy|fmcg|auto|consum|financial|realty|metal|cpse|defen|commodit|manufactur|mnc|esg|rail|tourism|ev |digital|capital market|oil|power|services|housing|india opportunit|dividend|environment', cap: "Sector / Thematic"}
+  - {pattern: 'momentum|quality|alpha|low vol|value|equal weight|equal-weight|multi factor|enhanced', cap: "Factor / Smart beta"}
+  - {pattern: 'smallcap|small cap|microcap|micro cap', cap: "Small cap"}
+  - {pattern: 'largemidcap|large ?& ?mid|large midcap|nifty 200|bse 250 large', cap: "Large & Mid cap"}
+  - {pattern: 'midcap|mid cap|mid-cap', cap: "Mid cap"}
+  - {pattern: 'nifty 500|nifty500|total market|multicap|multi cap|bse 500|allcap|bse 1000|nifty 1000', cap: "Broad market (all caps)"}
+  - {pattern: 'nifty 50|nifty50|sensex|nifty 100|next 50|bse 100|top 100|large ?cap|bse 30|nifty bees|nifty\b', cap: "Large cap"}
+
+# Market-cap focus for active equity categories
+category_cap_focus:
+  "Large Cap Fund": "Large cap"
+  "Mid Cap Fund": "Mid cap"
+  "Small Cap Fund": "Small cap"
+  "Large & Mid Cap Fund": "Large & Mid cap"
+  "Multi Cap Fund": "Multi cap (min 25% each L/M/S)"
+  "Flexi Cap Fund": "Flexi cap (any mix)"
+  "Focused Fund": "Any cap (max 30 stocks)"
+  "ELSS": "Any cap (tax saver, 3-yr lock-in)"
+  "Value Fund": "Any cap (value style)"
+  "Contra Fund": "Any cap (contra style)"
+  "Dividend Yield Fund": "Any cap (dividend style)"
+  "Sectoral/ Thematic": "Sector / Thematic"
+
+# Typical exit load by category (not fund-specific; shown with a "check fund page" note)
+exit_load:
+  by_structure: {ETF: "None (bought and sold on the exchange)", "Index fund": "Usually nil or up to 0.25% within 7-30 days"}
+  by_category:
+    ELSS: "None, but 3-year lock-in"
+    Retirement Fund: "5-year lock-in (or till retirement), exit load after that varies"
+    Children's Fund: "5-year lock-in (or till age 18), exit load after that varies"
+    Liquid Fund: "Graded, about 0.007% on day 1 falling to nil from day 7 (SEBI rule)"
+    Overnight Fund: "Nil"
+    Arbitrage Fund: "Usually 0.25% if redeemed within 15-30 days"
+    Money Market Fund: "Usually nil"
+    Ultra Short Duration Fund: "Usually nil"
+    Low Duration Fund: "Usually nil"
+    Floater Fund: "Usually nil"
+    Gilt Fund: "Usually nil"
+    Banking and PSU Fund: "Usually nil"
+    Corporate Bond Fund: "Usually nil"
+    Credit Risk Fund: "Often 1-3% within 1-3 years"
+    Equity Savings: "Often 0.25-1% within 7 days to 1 year"
+    Conservative Hybrid Fund: "Often 0.25-1% within 7 days to 1 year"
+    Dynamic Asset Allocation or Balanced Advantage: "Usually 1% within 1 year (some graded 0.25-1%)"
+  by_asset:
+    Debt: "Often nil; some charge up to 0.25-1% within 1-12 months"
+    Gold: "Often nil or up to 1% within 15 days to 1 year"
+    Silver: "Often nil or up to 1% within 15 days to 1 year"
+    International: "Often 1% within 1 year"
+    Hybrid: "Usually 1% within 1 year"
+  default: "Usually 1% if redeemed within 1 year"
+
+# Benchmarks: measured with long-running index funds (AMFI NAV data), so no extra data source is needed.
+# blend: weights of other benchmarks, rebalanced daily.
+benchmarks:
+  nifty50:   {label: "Nifty 50", proxy_scheme_codes: [120716, 119063, 120620]}
+  nifty100:  {label: "Nifty 100", proxy_scheme_codes: [123004]}
+  midcap150: {label: "Nifty Midcap 150", proxy_scheme_codes: [147622]}
+  smallcap250: {label: "Nifty Smallcap 250", proxy_scheme_codes: [147623]}
+  nifty500:  {label: "Nifty 500", proxy_scheme_codes: [147625]}
+  largemid250: {label: "Nifty LargeMidcap 250 (50% Nifty 100 + 50% Midcap 150)", blend: {nifty100: 0.5, midcap150: 0.5}}
+  multicap:  {label: "Nifty 500 Multicap 50:25:25 (blend)", blend: {nifty100: 0.5, midcap150: 0.25, smallcap250: 0.25}}
+# Which benchmark each active equity category is compared with. Others in Equity use default_equity.
+# Hybrid funds and equity index funds get beta vs nifty50 only (alpha not calculated).
+category_benchmark:
+  "Large Cap Fund": nifty100
+  "Mid Cap Fund": midcap150
+  "Small Cap Fund": smallcap250
+  "Large & Mid Cap Fund": largemid250
+  "Multi Cap Fund": multicap
+default_equity_benchmark: nifty500
+beta_only_benchmark: nifty50
+
+# Index name cleanup: words removed from scheme names to find the index tracked (peer group)
+index_key:
+  brand_prefixes: [aditya birla sun life, icici prudential, icici pru, hdfc, sbi, nippon india, motilal oswal, uti, kotak, axis, dsp, tata, navi, zerodha, groww, bandhan, edelweiss, mirae asset, invesco india, franklin india, hsbc, baroda bnp paribas, bajaj finserv, quant, lic mf, pgim india, union, canara robeco, sundaram, 360 one, mahindra manulife, whiteoak capital, jm, iti, samco, old bridge, helios, angel one, unifi, choice, abakkus, trust, trustmf, shriram, capitalmind, jioblackrock, jio blackrock, taurus, quantum, nj, bank of india, boi, idbi, idfc, "yes", ppfas, parag parikh]
+  drop_words: [index, fund, funds, etf, fof, of, plan, direct, growth, the, scheme, exchange, traded, bees, elss, tax, saver, to, junior]
+  # Pretty names for the dropdown (anything not listed is title-cased)
+  display_names:
+    "nifty 50": "Nifty 50"
+    "nifty next 50": "Nifty Next 50"
+    "nifty midcap 150": "Nifty Midcap 150"
+    "nifty smallcap 250": "Nifty Smallcap 250"
+    "nifty 500": "Nifty 500"
+    "bse sensex": "BSE Sensex"
+    "nifty bank": "Nifty Bank"
+    "nifty it": "Nifty IT"
+    "gold": "Gold"
+    "silver": "Silver"

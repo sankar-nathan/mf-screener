@@ -1,0 +1,14 @@
+# Data sources, tried in order. "official" = AMFI (Association of Mutual Funds in India).
+# Mirrors are public GitHub datasets that copy AMFI data; they are backups and for the first full history load.
+nav_latest:            # today's NAV for every scheme, with AMC and category headers
+  - {kind: amfi_navall, url: "https://www.amfiindia.com/spages/NAVAll.txt"}
+  - {kind: amfi_navall, url: "https://portal.amfiindia.com/spages/NAVAll.txt"}
+nav_history_gaps:      # fills missed days (date range download, at most 90 days per request)
+  - {kind: amfi_history, url: "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt={from}&todt={to}"}
+  - {kind: captn3m0_db, url: "https://github.com/captn3m0/historical-mf-data/releases/latest/download/funds.db.zst"}
+nav_bootstrap:         # full history, used on the first run and for newly found schemes
+  - {kind: captn3m0_db, url: "https://github.com/captn3m0/historical-mf-data/releases/latest/download/funds.db.zst"}
+scheme_details:        # AUM (quarterly average), launch date, minimum investment, category fallback
+  - {kind: inertexpert_csv, url: "https://raw.githubusercontent.com/InertExpert2911/Mutual_Fund_Data/main/mutual_fund_data.csv"}
+expense_ratio:         # AMFI total expense ratio disclosure (Direct and Regular, base and total)
+  - {kind: ter_tracker_csv, url: "https://raw.githubusercontent.com/captn3m0/india-mutual-fund-ter-tracker/main/data.csv"}

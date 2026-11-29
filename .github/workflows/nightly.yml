@@ -1,0 +1,105 @@
+# Nightly: fetch today's NAVs, recompute every measure, publish the screener.
+# Runs on GitHub's free runners. Nothing to keep running on your own computer.
+name: nightly
+
+on:
+  schedule:
+    - cron: "30 19 * * 1-6"   # 19:30 UTC = 01:00 IST, after AMFI publishes the day's NAVs
+  workflow_dispatch:           # "Run workflow" button for a manual run
+    inputs:
+      mode:
+        description: "auto = AMFI first, mirrors as backup; mirror = GitHub mirrors only"
+        default: auto
+        type: choice
+        options: [auto, mirror]
+
+permissions:
+  contents: write   # release assets (the data store) and the monthly heartbeat commit
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: github-pages
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Get the data store (from the "data-store" release)
+        run: |
+          mkdir -p store
+          if gh release view data-store >/dev/null 2>&1; then
+            gh release download data-store --dir store --pattern "*.parquet" --clobber
+          else
+            echo "No data-store release yet: this first run builds full history from the mirror (about 10 minutes)."
+            gh release create data-store --title "Data store" --notes "Parquet files written by the nightly job. Do not delete." --latest=false
+          fi
+          ls -la store
+
+      - name: Run the pipeline
+        run: python -m mfpipe run --store store --site site --mode "${{ inputs.mode || 'auto' }}"
+
+      - name: Save the data store
+        if: always() && hashFiles('store/nav.parquet') != ''
+        run: gh release upload data-store store/*.parquet --clobber
+
+      - name: Keep today's raw AMFI files (monthly release)
+        if: always() && hashFiles('store/raw/**') != ''
+        run: |
+          tag="raw-$(date -u +%Y-%m)"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Raw AMFI files $(date -u +%Y-%m)" --notes "Untouched daily downloads, kept for audit and rebuilds." --latest=false
+          for f in store/raw/*/*.gz; do
+            d=$(basename "$(dirname "$f")"); cp "$f" "/tmp/${d}_$(basename "$f")"
+            gh release upload "$tag" "/tmp/${d}_$(basename "$f")" --clobber
+          done
+
+      - name: Monthly heartbeat (stops GitHub pausing the schedule after 60 quiet days)
+        if: success()
+        run: |
+          if [ "$(date -u +%d)" = "01" ] || [ ! -f .github/heartbeat ]; then
+            date -u +%F > .github/heartbeat
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add .github/heartbeat && git commit -m "heartbeat $(date -u +%F)" && git push || true
+          fi
+
+      # ---------- publish: Cloudflare Pages if its secrets exist, otherwise GitHub Pages ----------
+      - name: Deploy to Cloudflare Pages
+        if: success() && env.CF_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy site --project-name "${{ vars.CF_PROJECT || 'mf-screener' }}" --branch main --commit-dirty=true
+
+      - name: Prepare GitHub Pages
+        if: success() && vars.USE_GITHUB_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        if: success() && vars.USE_GITHUB_PAGES == 'true'
+        uses: actions/deploy-pages@v4
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements.txt && python -m pytest -q

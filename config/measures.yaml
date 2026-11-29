@@ -1,0 +1,477 @@
+# Dictionary of every measure: label, format, which direction is better, and beginner explanations.
+# better: high | low | none (not ranked). format: pct, pct0, pct3, ratio, crore, years, text
+measures:
+  aum:
+    label: AUM (fund size)
+    format: crore
+    better: high
+    what: 'Assets under management: the total money all investors have put into the fund, in ₹ crore.'
+    how: Number of units × NAV, averaged over the quarter.
+    example: A fund with AUM of ₹10,000 Cr manages ₹10,000 crore of investors’ money.
+    good_values:
+    - context: Arbitrage, liquid
+      value: ₹5,000 Cr or more
+    - context: Active equity, hybrid
+      value: ₹1,000 Cr or more
+    - context: Index funds
+      value: ₹500 Cr or more
+    - context: ETFs
+      value: ₹1,000 Cr or more (easier to trade)
+    why: Very small funds can be merged or closed, and their fixed costs are shared by fewer investors. Arbitrage
+      and liquid funds need size to find enough trades and to stay liquid.
+    watch_out: Bigger is not always better. A very large small-cap fund can struggle to buy small companies without
+      pushing their prices up, so some even stop taking lump sums.
+  age:
+    label: Fund age
+    format: years
+    better: high
+    what: How many years ago the fund was launched.
+    how: Today minus the launch date.
+    example: A fund launched in 2014 is about 12 years old.
+    good_values:
+    - context: Active funds
+      value: 5 years or more
+    - context: Index funds and ETFs
+      value: 1 year or more
+    why: Five years usually includes a crash and a recovery (for example 2020 and 2022), so you see how the manager
+      behaves in bad times, not just good ones. Index funds copy an index, so one year is enough to check how well
+      they copy it.
+    watch_out: A new fund may be good, but there is no evidence yet. Do not trust a great 1-year record from a 1-year-old
+      fund.
+  ber:
+    label: Base fee (base expense ratio)
+    format: pct
+    better: low
+    what: The yearly fee the fund house charges for managing your money, before trading costs and taxes on trades.
+    how: 'Taken daily from the fund’s assets, so you never pay it separately: it is already inside the NAV.'
+    example: A 0.30% fee on ₹1 lakh costs about ₹300 a year.
+    good_values:
+    - context: Arbitrage (Direct)
+      value: 0.40% or lower
+    - context: Index funds (Direct)
+      value: 0.30% or lower
+    - context: Active equity (Direct)
+      value: 1.0% or lower
+    why: Fees are the one thing that is certain. Over 15 years at 12% growth, paying 0.5% a year more leaves you
+      with about 6–7% less money at the end.
+    watch_out: This is the fee usually quoted. The total expense ratio also includes trading costs, which are high
+      for arbitrage funds because they trade constantly.
+  ter:
+    label: Total expense ratio
+    format: pct
+    better: low
+    what: 'Everything the fund deducts in a year: the base fee plus brokerage, transaction costs and taxes on trades.'
+    how: Published monthly by every AMC for Direct and Regular plans.
+    example: A total expense of 0.68% on ₹1 lakh is about ₹680 a year.
+    good_values:
+    - context: Index funds
+      value: 0.10–0.30% (Nifty 50 can be under 0.20%)
+    - context: Active equity
+      value: 0.5–1.0%
+    - context: Debt and liquid
+      value: 0.1–0.4%
+    why: Lower cost means more of the return stays with you. In index funds, where every fund holds the same shares,
+      cost is the main difference.
+    watch_out: For arbitrage funds this looks high (1–2%) because of trading taxes, but the returns shown are already
+      after all of it, so judge arbitrage funds on returns or the base fee instead.
+  terR:
+    label: Regular plan expense
+    format: pct
+    better: low
+    what: The total expense of the Regular plan of the same fund, which pays a commission to a distributor or bank.
+    how: Regular expense minus Direct expense = commission you pay every year.
+    example: 'Direct 0.68% vs Regular 1.29%: the Regular plan costs about 0.6% more every year.'
+    good_values:
+    - context: Always
+      value: Choose the Direct plan (Coin sells only Direct)
+    why: The fund and the shares inside are identical; only the fee differs. The extra fee compounds against you
+      for as long as you hold.
+    watch_out: Some banks and agents sell only Regular plans. Check the word “Direct” in the plan name.
+  el:
+    label: Exit load
+    format: text
+    better: none
+    what: A penalty fee if you sell within a set period after buying.
+    how: Charged as a % of the amount you redeem, for example 1% if sold within 1 year.
+    example: Selling ₹50,000 two months after buying with a 1% exit load costs ₹500.
+    good_values:
+    - context: Equity funds
+      value: Usually 1% within 1 year
+    - context: Arbitrage
+      value: About 0.25% within 15–30 days
+    - context: Liquid
+      value: Tiny graded charge for 6 days, nil from day 7
+    why: It discourages short-term trading that hurts long-term investors. Plan your holding period around it.
+    watch_out: It is not a quality measure, so never rank funds by it. Just avoid selling inside the load period.
+  r1y:
+    label: 1Y return
+    format: pct
+    better: high
+    what: How much the fund gained or lost in the last 12 months.
+    how: Today’s NAV ÷ NAV one year ago − 1.
+    example: 'NAV went from ₹100 to ₹112: 1Y return = 12%.'
+    good_values:
+    - context: Liquid and arbitrage
+      value: Close to the category average (6–7% recently)
+    - context: Equity
+      value: Compare with the category, not a fixed number
+    why: For cash-like funds it shows current earning power. For equity it is mostly market luck over a short window.
+    watch_out: 'Choosing equity funds by last year’s return is the most common beginner mistake: last year’s winner
+      is often next year’s laggard.'
+  c3:
+    label: 3Y CAGR
+    format: pct
+    better: high
+    what: 'Compound annual growth rate: the steady yearly return that would turn the starting value into today’s
+      value.'
+    how: (Today’s NAV ÷ NAV 3 or 5 years ago)^(1 ÷ years) − 1.
+    example: '₹1 lakh became ₹1.5 lakh in 3 years: 3Y CAGR = 14.5% a year.'
+    good_values:
+    - context: Large cap equity
+      value: About 10–14% over long periods
+    - context: Mid and small cap
+      value: Higher on average, with bigger swings
+    - context: Debt
+      value: About 6–8%
+    - context: Arbitrage
+      value: About 6–7.5%
+    why: Longer periods smooth out luck. Always compare with the category average and the benchmark.
+    watch_out: One CAGR depends heavily on its start and end date. Rolling returns fix that.
+  r1a:
+    label: Average rolling 1Y return
+    format: pct
+    better: high
+    what: The average of every 12-month return you could have had in the last 5 years, measured each week.
+    how: Take every 1-year window (starting each week), compute its return, then average them.
+    example: Instead of only “Dec 2025 to Dec 2026”, it averages about 200 overlapping one-year periods.
+    good_values:
+    - context: Liquid and arbitrage
+      value: Higher than peers
+    - context: Debt
+      value: Higher than peers
+    why: Removes the luck of one start date, so you see what a typical investor actually earned.
+    watch_out: Useful for cash and debt funds; for equity, the 3-year rolling version is more meaningful.
+  r3a:
+    label: Average rolling 3Y return
+    format: pct
+    better: high
+    what: The average yearly return over every 3-year period in the last 10 years, measured each week.
+    how: Compute the CAGR of every 3-year window (one starting each week) and average them.
+    example: A fund with an average rolling 3Y return of 14% typically delivered 14% a year to anyone who stayed
+      3 years.
+    good_values:
+    - context: Any category
+      value: Above the category median shown on this page
+    why: This is what a patient investor really experienced, whatever their start date. It is one of the fairest
+      ways to compare funds.
+    watch_out: Needs at least 3–4 years of history, so new funds are blank.
+  r3m:
+    label: Worst rolling 3Y return
+    format: pct
+    better: high
+    what: The worst yearly return any investor had over a 3-year holding period in the last 10 years.
+    how: The minimum of all 3-year window CAGRs.
+    example: Worst rolling 3Y of 2% means even the unluckiest 3-year investor still gained 2% a year.
+    good_values:
+    - context: Equity
+      value: Above 0% is strong
+    - context: Debt and arbitrage
+      value: Above 4%
+    why: 'Shows the downside of a 3-year commitment: a smaller worst case means an easier fund to stick with.'
+    watch_out: 'Equity funds that started just before a crash can show negative values: compare with peers, not
+      zero.'
+  pos:
+    label: '% of 1Y periods positive'
+    format: pct0
+    better: high
+    what: Out of every 12-month window in the last 5 years, the share that ended with a gain.
+    how: Count winning 1-year windows ÷ all 1-year windows.
+    example: 85% means 85 out of 100 one-year holding periods made money.
+    good_values:
+    - context: Equity
+      value: 80% or more
+    - context: Debt, arbitrage, liquid
+      value: 100%
+    why: 'A simple consistency check that beginners can feel: how often would I have been in profit after a year?'
+    watch_out: It says nothing about how big the gains or losses were.
+  w1y:
+    label: Worst 1Y return
+    format: pct
+    better: high
+    what: The worst 12-month return in the last 5 years.
+    how: The minimum of all rolling 1-year returns.
+    example: −18% means the worst year turned ₹1 lakh into ₹82,000.
+    good_values:
+    - context: Large cap
+      value: Better than about −20%
+    - context: Debt and arbitrage
+      value: Above +3%
+    why: Shows the pain of a bad year, which is when people sell at the wrong time.
+    watch_out: A negative value in a liquid or debt fund hints at a past credit default.
+  vol:
+    label: Volatility (3Y)
+    format: pct
+    better: low
+    what: How much the fund’s value jumps up and down, expressed as a yearly %. Also called standard deviation.
+    how: Standard deviation of daily returns × √252 trading days.
+    example: Volatility of 15% means that in a typical year the return can swing about 15% above or below its average.
+    good_values:
+    - context: Liquid
+      value: Under 0.5%
+    - context: Arbitrage
+      value: About 1%
+    - context: Short-term debt
+      value: 1–2%
+    - context: Large cap
+      value: 12–15%
+    - context: Mid cap
+      value: 15–18%
+    - context: Small cap
+      value: 17–22%
+    why: Lower volatility makes it easier to stay invested. Compare only within the same category.
+    watch_out: 'Low volatility is not automatically good in equity: it may also mean lower returns.'
+  dd:
+    label: Downside deviation (3Y)
+    format: pct
+    better: low
+    what: Volatility counting only the falling days.
+    how: Like volatility, but using only negative daily returns.
+    example: 'Two funds with 15% volatility: the one with 9% downside deviation falls more gently.'
+    good_values:
+    - context: Equity
+      value: Lower than peers
+    why: Investors do not mind upside swings; only falls hurt. Used in the Sortino ratio.
+    watch_out: Not shown on its own in rankings; it feeds into Sortino.
+  mdd:
+    label: Max drawdown (5Y)
+    format: pct
+    better: high
+    what: The biggest fall from a peak to a later low in the last 5 years.
+    how: For every day, compare the value with the highest value before it; take the worst gap.
+    example: −25% means ₹1 lakh fell to ₹75,000 at the worst point before recovering.
+    good_values:
+    - context: Liquid and arbitrage
+      value: 0% to −1%
+    - context: Debt
+      value: Better than −3%
+    - context: Large cap
+      value: −15% to −25%
+    - context: Small cap
+      value: −25% to −35%
+    why: Tests whether you could live through the worst moment without panic-selling.
+    watch_out: 'A drawdown in a liquid or debt fund usually means a credit event: avoid such funds.'
+  sharpe:
+    label: Sharpe ratio (3Y)
+    format: ratio
+    better: high
+    what: Extra return over a risk-free investment, per unit of volatility.
+    how: (3Y CAGR − risk-free rate 6%) ÷ volatility.
+    example: 'CAGR 14%, volatility 13%: Sharpe = (14 − 6) ÷ 13 ≈ 0.62.'
+    good_values:
+    - context: Equity
+      value: Above 0.5 good, above 1 excellent
+    - context: Below 0
+      value: Worse than a risk-free deposit
+    why: Rewards funds that earn more without taking much more risk.
+    watch_out: Meaningless for arbitrage, liquid, gold and index comparisons. Sortino is usually the better version.
+  sortino:
+    label: Sortino ratio (3Y)
+    format: ratio
+    better: high
+    what: Like Sharpe, but only falls count as risk.
+    how: (3Y CAGR − 6%) ÷ downside deviation.
+    example: 'CAGR 14%, downside deviation 9%: Sortino ≈ 0.89.'
+    good_values:
+    - context: Equity and hybrid
+      value: Above 1 good, above 1.5 excellent
+    why: A fund that rises sharply but falls gently gets credit for it, which matches how investors feel risk.
+    watch_out: Depends on the 3-year window; check rolling returns too.
+  beta:
+    label: Beta (3Y)
+    format: ratio
+    better: none
+    what: How much the fund moves when its benchmark index moves 1%.
+    how: Covariance of fund and index daily returns ÷ variance of the index.
+    example: 'Beta 0.8: when the market falls 10%, the fund tends to fall about 8%.'
+    good_values:
+    - context: Defensive choice
+      value: Below 1
+    - context: Aggressive choice
+      value: Above 1
+    - context: Hybrid funds
+      value: Shows how much equity risk the fund carries
+    why: Describes the style of the fund, not its quality. Useful to know, not to rank.
+    watch_out: 'Never rank by beta: a low beta is only good if returns are still decent (that is what alpha checks).'
+  alpha:
+    label: Alpha (3Y)
+    format: pct
+    better: high
+    what: Return the fund manager added beyond what the fund’s market risk (beta) would explain.
+    how: 3Y CAGR − [6% + beta × (benchmark 3Y CAGR − 6%)].
+    example: Alpha of +3% means the manager beat a risk-matched index by about 3% a year.
+    good_values:
+    - context: Active equity
+      value: Above 0; above 2% a year is strong
+    why: 'Answers the key question for active funds: am I getting something for the extra fee compared with a cheap
+      index fund?'
+    watch_out: Only for actively managed equity funds. Index funds have alpha near zero by design.
+  up:
+    label: Upside capture (3Y)
+    format: pct0
+    better: high
+    what: Share of the benchmark’s gains the fund captured in months when the market rose.
+    how: Fund’s yearly return in up months ÷ benchmark’s yearly return in up months.
+    example: 110% means when the market gained 10%, the fund gained about 11%.
+    good_values:
+    - context: Active equity
+      value: Near or above 100%
+    why: Shows whether the fund keeps up in good times.
+    watch_out: Read together with downside capture.
+  dn:
+    label: Downside capture (3Y)
+    format: pct0
+    better: low
+    what: Share of the benchmark’s losses the fund took in months when the market fell.
+    how: Fund’s yearly return in down months ÷ benchmark’s yearly return in down months.
+    example: 80% means when the market fell 10%, the fund fell about 8%.
+    good_values:
+    - context: Active equity
+      value: Below 95%; below 85% is excellent
+    why: 'Losing less in falls is the quiet way great funds compound: a 50% fall needs a 100% gain to recover.'
+    watch_out: A very low downside capture with low upside capture just means the fund holds cash.
+  beat:
+    label: '% of rolling 3Y periods beating the benchmark'
+    format: pct0
+    better: high
+    what: In how many 3-year windows the fund beat its benchmark index.
+    how: Compare every weekly-start 3-year return of the fund with the benchmark’s, and count wins.
+    example: 78% means the fund beat its index in 78 of every 100 three-year periods.
+    good_values:
+    - context: Active equity
+      value: 60% or more; 75%+ is excellent
+    - context: 50%
+      value: Same as a coin toss
+    why: Skill should show up repeatedly, not once. This is the best single test of whether an active fund is worth
+      its fee.
+    watch_out: Depends on how long the benchmark history is (here from about 2019).
+  te:
+    label: Tracking error
+    format: pct3
+    better: low
+    what: How closely an index fund or ETF follows its index, from week to week.
+    how: Standard deviation of the weekly return gap between the fund and the largest fund on the same index, annualised.
+    example: 0.05% means it shadowed its peer almost perfectly; 0.5% means it drifted noticeably.
+    good_values:
+    - context: Index funds and ETFs
+      value: Below 0.10% excellent, below 0.25% fine, above 0.5% poor
+    why: 'An index fund has one job: copy the index. Tracking error measures how well it does that job.'
+    watch_out: Measured against the largest fund on the same index, which therefore shows 0 by construction. Compare
+      the others with each other.
+  td:
+    label: Tracking difference (1Y)
+    format: pct
+    better: high
+    what: The 1-year return gap between this fund and the largest fund on the same index.
+    how: Fund 1Y return − peer leader 1Y return.
+    example: +0.2% means it earned 0.2% more than the largest fund on the same index last year.
+    good_values:
+    - context: Index funds and ETFs
+      value: Close to 0 or positive
+    why: 'Captures cost and tracking together: what you actually got versus a rival copying the same index.'
+    watch_out: The largest fund always shows 0 here, so a positive number elsewhere means that fund beat the leader.
+  rank:
+    label: Rank in category (by 3Y return)
+    format: text
+    better: low
+    what: Position of the fund among peers sorted by 3-year return.
+    how: Sort the category by 3Y CAGR; 1 = highest.
+    example: Rank 3 of 30 = third-best 3-year return in its category.
+    good_values:
+    - context: Any
+      value: Useful only within one category
+    why: A quick orientation tool.
+    watch_out: Based on a single period, so it rewards luck. Prefer rolling returns and alpha.
+  c5:
+    label: 5Y CAGR
+    format: pct
+    better: high
+    what: Compound annual growth rate over 5 years.
+    how: (NAV today ÷ NAV 5 years ago)^(1/5) − 1.
+    example: '₹1 lakh became ₹1.8 lakh in 5 years: 5Y CAGR ≈ 12.5%.'
+    good_values: &id001
+    - context: Any
+      value: Compare with category and benchmark
+    why: Covers more market phases than 3 years.
+    watch_out: Still depends on start and end date; check rolling returns.
+  c10:
+    label: 10Y CAGR
+    format: pct
+    better: high
+    what: Compound annual growth rate over 10 years.
+    how: (NAV today ÷ NAV 10 years ago)^(1/10) − 1.
+    example: '₹1 lakh became ₹3 lakh in 10 years: 10Y CAGR ≈ 11.6%.'
+    good_values: *id001
+    why: Covers more market phases than 3 years.
+    watch_out: Still depends on start and end date; check rolling returns.
+  b3:
+    label: Benchmark 3Y CAGR
+    format: pct
+    better: none
+    what: 3-year CAGR of the fund’s benchmark index.
+    how: Measured with a long-running index fund on that index (its small cost included).
+    example: Nifty 100 at 13% a year over 3 years.
+    good_values: []
+    why: Needed to calculate alpha.
+    watch_out: Slightly understates the real index because of the index fund’s fee.
+  ret1m:
+    format: pct
+    better: high
+    good_values: &id002
+    - context: Any
+      value: Compare with the category; short periods are mostly noise
+    why: Shows recent momentum.
+    watch_out: Never choose a fund on short-term returns alone.
+    label: 1M return
+    what: Return over the last month.
+    how: NAV today ÷ NAV 1 month ago − 1.
+    example: 'NAV ₹100 → ₹102: 2%.'
+  ret3m:
+    format: pct
+    better: high
+    good_values: *id002
+    why: Shows recent momentum.
+    watch_out: Never choose a fund on short-term returns alone.
+    label: 3M return
+    what: Return over the last 3 months.
+    how: NAV today ÷ NAV 3 months ago − 1.
+    example: 'NAV ₹100 → ₹104: 4%.'
+  ret6m:
+    format: pct
+    better: high
+    good_values: *id002
+    why: Shows recent momentum.
+    watch_out: Never choose a fund on short-term returns alone.
+    label: 6M return
+    what: Return over the last 6 months.
+    how: NAV today ÷ NAV 6 months ago − 1.
+    example: 'NAV ₹100 → ₹106: 6%.'
+  cinc:
+    format: pct
+    better: high
+    good_values: *id002
+    why: Shows the full record.
+    watch_out: Old funds include very different market eras.
+    label: Since-launch CAGR
+    what: Yearly compounded return since the fund started.
+    how: (NAV today ÷ first NAV)^(1 ÷ years) − 1.
+    example: '₹10 at launch, ₹40 after 12 years: about 12.2% a year.'
+  nav:
+    label: NAV (₹)
+    format: num
+    better: none
+    what: 'Net asset value: price of one unit.'
+    how: Fund assets ÷ units, published daily.
+    example: NAV ₹95.76.
+    good_values: []
+    why: Needed to buy and sell units.
+    watch_out: A low or high NAV says nothing about whether a fund is cheap or good.

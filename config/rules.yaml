@@ -1,0 +1,850 @@
+# Fund-type rules. Edit this file to change checks, limits, ranking or explanations.
+# No code change is needed: the nightly pipeline and the web app both read it.
+#
+# must_pass: a fund must meet every check (op: ">=" or "<=").
+#   missing: what to do when a fund has no data for the measure: fail | pass
+# rank_by:  measures used for the 0-100 score, most important first (direction comes from measures.yaml)
+# skip:     measures that mislead for this fund type, with the reason shown to users
+# match:    which funds belong to this type (fields: category, structure, asset_class, has_index)
+# subgroup: optional dropdown in the app (category, index_name or asset_class)
+settings:
+  risk_free_rate_pct: 6.0
+  min_history_days_for_3y: 500
+fund_types:
+- id: arb
+  label: Arbitrage
+  what: Very low-risk funds that buy a share and sell its futures at the same time, locking in the small price gap.
+    Returns are close to a liquid fund, but taxed like equity.
+  suits: Money you will need in 3 months to 3 years, or the stable 20% slot in your plan.
+  match:
+    category:
+    - Arbitrage Fund
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 5000
+    missing: fail
+    why: Arbitrage profits come from thousands of small trades. Big funds find enough of them and spread costs widely.
+    if_skipped: You may pick a small fund that earns less when arbitrage gaps are scarce.
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Arbitrage returns change with market mood (more in volatile times, less in calm ones). Five years shows
+      both.
+    if_skipped: A young fund’s record may come from one lucky market phase.
+  - measure: ber
+    op: <=
+    value: 0.4
+    missing: pass
+    why: Returns of all arbitrage funds are close, so a lower fee is a real advantage.
+    if_skipped: You pay more for the same job.
+  rank_by:
+  - measure: r3a
+    why: 'Shows what investors typically earned over any 3 years: the fairest return measure.'
+  - measure: r3m
+    why: 'The worst 3-year experience: smaller worst case = more reliable parking place.'
+  - measure: c3
+    why: Recent 3-year result, as a cross-check.
+  - measure: c5
+    why: Longer record, including different market phases.
+  - measure: r1y
+    why: Current earning power.
+  - measure: vol
+    why: Should be tiny (about 1%). Lower = steadier.
+  - measure: mdd
+    why: Should be close to 0%. Any real dip is a warning sign.
+  skip:
+  - measure: alpha
+    why: Arbitrage funds take no market bet, so there is no market return to beat.
+  - measure: beta
+    why: 'Close to zero by design: tells you nothing new.'
+  - measure: sharpe
+    why: Returns are near the risk-free rate, so Sharpe is close to zero for every fund and does not separate them.
+  - measure: up
+    why: No market exposure, so capture ratios are meaningless.
+  - measure: ter
+    why: Looks inflated (1–2%) by trading taxes; returns already include it. Use the base fee instead.
+  - measure: te
+    why: Not an index fund.
+  check_outside:
+  - Exit load (usually 0.25% within 15–30 days)
+  - Make sure you buy the Direct plan
+  - 'Tax: hold more than 12 months for long-term equity tax treatment'
+  table_columns:
+  - ber
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - r3m
+  - vol
+  - mdd
+  chart:
+    x: vol
+    y: c3
+- id: large
+  label: Large cap
+  what: Actively managed funds investing at least 80% in India’s 100 largest companies.
+  suits: Core equity holding for long-term wealth, if an active manager can beat a cheap index fund.
+  match:
+    category:
+    - Large Cap Fund
+    structure:
+    - Active
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Need a full cycle to judge the manager.
+    if_skipped: You may trust a short lucky streak.
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Avoids tiny funds at risk of merger or closure.
+    if_skipped: The fund may be merged into another later.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: Large caps are hard to beat; a high fee makes it nearly impossible.
+    if_skipped: The fee eats the edge.
+  - measure: alpha
+    op: '>='
+    value: 0
+    missing: fail
+    why: If a fund cannot beat its index after adjusting for risk, a Nifty 100 index fund at 0.2% is the better
+      choice.
+    if_skipped: You pay active fees for index-like or worse results.
+  - measure: beat
+    op: '>='
+    value: 60
+    missing: fail
+    why: Shows the outperformance repeats across many periods, not once.
+    if_skipped: You may pick a one-hit wonder.
+  rank_by:
+  - measure: beat
+    why: Consistency is the rarest quality in large caps.
+  - measure: alpha
+    why: Size of the manager’s edge.
+  - measure: dn
+    why: Losing less in falls compounds quietly.
+  - measure: sortino
+    why: Return per unit of downside risk.
+  skip:
+  - measure: te
+    why: Active funds do not try to copy an index.
+  - measure: td
+    why: Only for index funds.
+  - measure: r1y
+    why: Too short and noisy to judge a manager.
+  - measure: rank
+    why: Single-period ranking rewards luck.
+  check_outside:
+  - Fund manager’s tenure (has the person behind the record left?)
+  - 'Overlap with your Nifty 50 index fund: if the top holdings are the same, you gain little'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - c3
+  - c5
+  - alpha
+  - beta
+  - up
+  - dn
+  - beat
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: mid
+  label: Mid cap
+  what: Funds investing at least 65% in companies ranked 101–250 by size.
+  suits: Growth part of a long-term portfolio; hold 7+ years.
+  match:
+    category:
+    - Mid Cap Fund
+    structure:
+    - Active
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Mid caps have violent cycles; five years shows a full one.
+    if_skipped: A fund launched in a rally looks better than it is.
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Avoids sub-scale funds.
+    if_skipped: Merger or closure risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: High fees are a heavy drag even on higher returns.
+    if_skipped: Lower net returns.
+  - measure: alpha
+    op: '>='
+    value: 0
+    missing: fail
+    why: Must beat a Nifty Midcap 150 index fund after adjusting for risk.
+    if_skipped: You could buy the index cheaper.
+  - measure: dn
+    op: <=
+    value: 95
+    missing: fail
+    why: Mid caps fall hard; a good manager loses less than the index.
+    if_skipped: Deeper falls that tempt you to sell at the bottom.
+  rank_by:
+  - measure: alpha
+    why: Size of the manager’s edge.
+  - measure: beat
+    why: How often that edge appears.
+  - measure: dn
+    why: Protection in falls.
+  - measure: r3m
+    why: Worst 3-year experience.
+  skip:
+  - measure: te
+    why: Active fund, no index copying.
+  - measure: r1y
+    why: Mid caps can swing 30% in a year; too noisy.
+  - measure: sharpe
+    why: Alpha and downside capture already cover risk-adjusted skill.
+  check_outside:
+  - Portfolio liquidity (how quickly the fund could sell its holdings)
+  - Fund manager tenure
+  table_columns:
+  - ter
+  - aum
+  - age
+  - c3
+  - c5
+  - alpha
+  - up
+  - dn
+  - beat
+  - r3m
+  - mdd
+  chart:
+    x: vol
+    y: c3
+- id: small
+  label: Small cap
+  what: Funds investing at least 65% in companies ranked 251 and below by size.
+  suits: Small, high-risk growth slice; hold 7–10 years and expect deep falls.
+  match:
+    category:
+    - Small Cap Fund
+    structure:
+    - Active
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Small caps can fall 40%+; five years shows how the fund handled it.
+    if_skipped: You see only the good part of the cycle.
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Avoids sub-scale funds.
+    if_skipped: Merger or closure risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: Fees compound against you.
+    if_skipped: Lower net returns.
+  - measure: alpha
+    op: '>='
+    value: 0
+    missing: fail
+    why: Must beat a Smallcap 250 index fund after risk.
+    if_skipped: The index may do the job cheaper.
+  - measure: dn
+    op: <=
+    value: 95
+    missing: fail
+    why: Protection in falls matters most here.
+    if_skipped: Bigger losses in crashes.
+  rank_by:
+  - measure: alpha
+    why: Manager edge.
+  - measure: beat
+    why: Consistency of the edge.
+  - measure: dn
+    why: Protection in falls.
+  - measure: r3m
+    why: Worst 3-year experience.
+  skip:
+  - measure: te
+    why: Active fund.
+  - measure: r1y
+    why: Extremely noisy in small caps.
+  - measure: sharpe
+    why: Covered by alpha and downside capture.
+  check_outside:
+  - 'Very large small-cap funds may limit new lump sums: check whether the fund accepts fresh money'
+  - Fund manager tenure
+  table_columns:
+  - ter
+  - aum
+  - age
+  - c3
+  - c5
+  - alpha
+  - up
+  - dn
+  - beat
+  - r3m
+  - mdd
+  chart:
+    x: vol
+    y: c3
+- id: div
+  label: Flexi & diversified
+  what: 'Flexi cap, multi cap, large & mid cap, focused, value, contra, dividend yield and ELSS funds: active funds
+    that can invest across company sizes.'
+  suits: The main “one active fund” choice for many investors.
+  match:
+    category:
+    - Flexi Cap Fund
+    - Multi Cap Fund
+    - Large & Mid Cap Fund
+    - Focused Fund
+    - Value Fund
+    - Contra Fund
+    - Dividend Yield Fund
+    - ELSS
+    structure:
+    - Active
+  subgroup: category
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: A full market cycle.
+    if_skipped: Short records mislead.
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Scale and stability.
+    if_skipped: Merger risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: Keeps the hurdle low.
+    if_skipped: Fees eat returns.
+  - measure: alpha
+    op: '>='
+    value: 0
+    missing: fail
+    why: Must beat its benchmark (Nifty 500, or a blend for multi cap) after risk.
+    if_skipped: A Nifty 500 index fund may be better.
+  - measure: beat
+    op: '>='
+    value: 60
+    missing: fail
+    why: Repeated outperformance.
+    if_skipped: One-period luck.
+  rank_by:
+  - measure: sortino
+    why: Best balance of return and downside risk across styles.
+  - measure: alpha
+    why: Manager edge.
+  - measure: beat
+    why: Consistency.
+  - measure: dn
+    why: Protection in falls.
+  skip:
+  - measure: te
+    why: Active funds.
+  - measure: rank
+    why: 'Sub-categories behave differently: compare a value fund with value funds, not with flexi caps.'
+  check_outside:
+  - Choose one sub-category first (on the screener’s dropdown)
+  - 'ELSS: 3-year lock-in; the tax benefit only applies under India’s old tax regime'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - c3
+  - c5
+  - alpha
+  - beta
+  - dn
+  - beat
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: index
+  label: Index funds
+  what: Funds that copy an index (Nifty 50, Next 50, Midcap 150 and so on) at very low cost. Every fund on the same
+    index holds the same shares.
+  suits: The low-cost core of a long-term portfolio. Bought on Coin like any mutual fund.
+  match:
+    structure:
+    - Index fund
+    asset_class:
+    - Equity
+    has_index: true
+  subgroup: index_name
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 1
+    missing: fail
+    why: One year is enough to check how well the fund copies its index.
+    if_skipped: Tracking quality is unknown.
+  - measure: aum
+    op: '>='
+    value: 500
+    missing: fail
+    why: Larger funds track better (smaller cash drag) and are unlikely to close.
+    if_skipped: Possible merger, slightly worse tracking.
+  - measure: ter
+    op: <=
+    value: 0.5
+    missing: pass
+    why: Cost is the main difference between index funds; Nifty 50 funds can be under 0.2%.
+    if_skipped: You pay more for an identical portfolio.
+  rank_by:
+  - measure: ter
+    why: Lower cost = more of the index return reaches you.
+  - measure: te
+    why: How faithfully it copies the index.
+  - measure: td
+    why: What it actually earned versus the leading fund on the same index.
+  skip:
+  - measure: alpha
+    why: Index funds aim for zero alpha by design.
+  - measure: sharpe
+    why: All funds on the same index have almost the same Sharpe; it measures the index, not the fund.
+  - measure: beat
+    why: They are meant to match, not beat, the index.
+  - measure: up
+    why: 'Same reason: capture ratios describe the index.'
+  - measure: rank
+    why: Rank by 3Y return mostly reflects cost and luck of tracking; use cost and tracking error directly.
+  check_outside:
+  - 'Choose the index first (that is your real decision): Nifty 50, Next 50, Midcap 150, Nifty 500…'
+  - Then pick the cheapest well-tracking fund on that index
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - te
+  - td
+  chart:
+    x: ter
+    y: te
+- id: etf
+  label: ETFs
+  what: Index funds that trade on the stock exchange like shares, bought through Kite with a demat account.
+  suits: Investors comfortable placing exchange orders; often the cheapest way to own an index.
+  match:
+    structure:
+    - ETF
+    has_index: true
+  subgroup: index_name
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Bigger ETFs usually trade more, with smaller gaps between buy and sell prices.
+    if_skipped: You may pay a hidden cost every time you buy or sell.
+  rank_by:
+  - measure: ter
+    why: Lowest cost first.
+  - measure: te
+    why: Faithful tracking.
+  - measure: aum
+    why: Proxy for trading liquidity.
+  skip:
+  - measure: el
+    why: No exit load; you sell on the exchange.
+  - measure: alpha
+    why: Index product.
+  - measure: sharpe
+    why: Describes the index, not the ETF.
+  check_outside:
+  - Daily trading volume and bid–ask spread on Kite
+  - Buy with a limit order near the iNAV (live fair value)
+  - 'Gold ETF tax: long-term after 12 months'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - te
+  - td
+  chart:
+    x: ter
+    y: te
+- id: sector
+  label: Sectoral
+  what: 'Funds betting on one sector or theme: banking, IT, pharma, infrastructure, manufacturing and so on.'
+  suits: A small satellite (10% of equity at most) when you have a view on a theme.
+  match:
+    category:
+    - Sectoral/ Thematic
+    structure:
+    - Active
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Themes go in and out of fashion; five years shows both.
+    if_skipped: You buy at the peak of a fad.
+  - measure: aum
+    op: '>='
+    value: 500
+    missing: fail
+    why: Scale.
+    if_skipped: Closure risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: Keeps costs reasonable.
+    if_skipped: Fees eat returns.
+  rank_by:
+  - measure: r3a
+    why: Typical 3-year experience across ups and downs of the theme.
+  - measure: r3m
+    why: 'Worst case: themes can be brutal.'
+  - measure: sortino
+    why: Return per unit of downside.
+  skip:
+  - measure: rank
+    why: A banking fund and a pharma fund cannot be compared fairly; compare funds on the same theme only.
+  - measure: r1y
+    why: Themes rotate; last year’s best theme often lags next.
+  - measure: alpha
+    why: Measured against the Nifty 500, it shows the theme’s luck, not manager skill.
+  check_outside:
+  - Is the sector expensive or cheap right now?
+  - Does it overlap with what you already hold (you already hold several bank stocks)?
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - r3m
+  - mdd
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: hybrid
+  label: Hybrid
+  what: 'Funds mixing equity, debt and sometimes gold: aggressive hybrid, balanced advantage, multi-asset, equity
+    savings, balanced and conservative hybrid.'
+  suits: Investors who want one fund with a smoother ride than pure equity.
+  match:
+    category:
+    - Aggressive Hybrid Fund
+    - Dynamic Asset Allocation or Balanced Advantage
+    - Multi Asset Allocation
+    - Equity Savings
+    - Balanced Hybrid Fund
+    - Conservative Hybrid Fund
+    structure:
+    - Active
+    - Index fund
+  subgroup: category
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Must have handled at least one crash.
+    if_skipped: Unknown behaviour in bad times.
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Scale.
+    if_skipped: Merger risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: Hybrid returns are lower than pure equity, so fees matter more.
+    if_skipped: Fees eat a bigger share.
+  rank_by:
+  - measure: sortino
+    why: The point of a hybrid is good returns with gentle falls.
+  - measure: mdd
+    why: How much it fell in the worst period.
+  - measure: r3m
+    why: Worst 3-year experience.
+  - measure: r3a
+    why: Typical 3-year experience.
+  skip:
+  - measure: alpha
+    why: Benchmarks are blends of equity and debt indices; alpha is not calculated.
+  - measure: te
+    why: Active funds.
+  - measure: beat
+    why: Needs a matching blended benchmark.
+  check_outside:
+  - 'Tax treatment: taxed as equity only if the fund keeps at least 65% in equity (including arbitrage)'
+  - Beta vs Nifty 50 tells you how much equity risk it really carries
+  table_columns:
+  - ter
+  - aum
+  - age
+  - c3
+  - c5
+  - beta
+  - vol
+  - mdd
+  - r3a
+  - r3m
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: liquid
+  label: Liquid & money market
+  what: Funds lending money for days to a few months to the government, banks and large companies.
+  suits: Emergency money or cash you need within weeks or months.
+  match:
+    category:
+    - Liquid Fund
+    - Overnight Fund
+    - Money Market Fund
+    - Ultra Short Duration Fund
+    - Low Duration Fund
+  subgroup: category
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 5000
+    missing: fail
+    why: Large funds handle big withdrawals easily.
+    if_skipped: Risk of slower redemptions in stress.
+  - measure: ter
+    op: <=
+    value: 0.3
+    missing: pass
+    why: All liquid funds earn similar gross returns, so cost decides a lot.
+    if_skipped: Lower returns for the same risk.
+  - measure: mdd
+    op: '>='
+    value: -0.5
+    missing: fail
+    why: A liquid fund should never really fall. Any dip means a borrower failed to repay.
+    if_skipped: You may pick a fund with a credit problem in its past.
+  rank_by:
+  - measure: r1y
+    why: Current yield.
+  - measure: r1a
+    why: Consistency over 5 years.
+  - measure: ter
+    why: Lower cost.
+  skip:
+  - measure: alpha
+    why: No equity market exposure.
+  - measure: beta
+    why: Not meaningful.
+  - measure: sharpe
+    why: Returns are near the risk-free rate by design.
+  - measure: c5
+    why: Interest rates change; recent returns matter more.
+  check_outside:
+  - 'Portfolio credit quality: mostly A1+ and government paper'
+  - History of a “segregated portfolio” (a sign of a past default)
+  - 'As an NRI: tax deducted at source (TDS) on gains'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - r1a
+  - c3
+  - w1y
+  - mdd
+  chart:
+    x: ter
+    y: r1y
+- id: debt
+  label: Bond funds
+  what: 'Funds holding bonds for 1–10 years: short duration, corporate bond, banking & PSU, gilt, dynamic bond and
+    medium duration.'
+  suits: Stable part of a portfolio for 2–5 years. In India, gains are taxed at your slab rate.
+  match:
+    category:
+    - Short Duration Fund
+    - Corporate Bond Fund
+    - Banking and PSU Fund
+    - Gilt Fund
+    - Dynamic Bond
+    - Medium Duration Fund
+  subgroup: category
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: Needs to have lived through rising and falling interest rates.
+    if_skipped: Unknown interest-rate behaviour.
+  - measure: aum
+    op: '>='
+    value: 2000
+    missing: fail
+    why: Scale and better access to good bonds.
+    if_skipped: Concentration risk.
+  - measure: ter
+    op: <=
+    value: 0.6
+    missing: pass
+    why: Bond returns are modest; fees matter a lot.
+    if_skipped: Fee eats much of the return.
+  - measure: mdd
+    op: '>='
+    value: -3
+    missing: fail
+    why: A larger fall suggests a credit default or very long bonds.
+    if_skipped: Hidden credit or rate risk.
+  rank_by:
+  - measure: r3a
+    why: Typical 3-year experience.
+  - measure: r3m
+    why: Worst 3-year experience.
+  - measure: sortino
+    why: Return per unit of downside.
+  skip:
+  - measure: alpha
+    why: No equity benchmark.
+  - measure: beta
+    why: Not meaningful.
+  - measure: up
+    why: No equity benchmark.
+  check_outside:
+  - Yield to maturity (YTM), modified duration and share of AAA bonds, from the factsheet
+  - 'Credit risk funds: generally avoid as a beginner'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - r3m
+  - vol
+  - mdd
+  chart:
+    x: vol
+    y: c3
+- id: gold
+  label: Gold & silver
+  what: ETFs and fund-of-funds that track the price of gold or silver.
+  suits: A crisis hedge (about 10% of a portfolio) that often rises when the rupee weakens.
+  match:
+    asset_class:
+    - Gold
+    - Silver
+  subgroup: asset_class
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 1000
+    missing: fail
+    why: Bigger funds track better and ETFs trade more easily.
+    if_skipped: Wider trading gaps and possible closure.
+  rank_by:
+  - measure: ter
+    why: For a FoF, add the underlying ETF’s cost.
+  - measure: te
+    why: How closely it follows the metal price.
+  - measure: td
+    why: What it earned versus the leading fund.
+  skip:
+  - measure: alpha
+    why: The metal price is the return; there is no manager skill to measure.
+  - measure: sharpe
+    why: Describes gold, not the fund.
+  - measure: beat
+    why: Not applicable.
+  check_outside:
+  - 'ETF: long-term tax after 12 months; FoF: after 24 months'
+  - FoF allows SIPs on Coin; ETF needs a demat account and exchange order
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - te
+  - td
+  chart:
+    x: ter
+    y: r1y
+- id: intl
+  label: International
+  what: Funds investing abroad, mostly via overseas fund-of-funds or index funds (US, global, China and so on).
+  suits: Diversification outside India. You already hold MSCI World and Nasdaq ETFs in Germany.
+  match:
+    asset_class:
+    - International
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 500
+    missing: fail
+    why: Scale.
+    if_skipped: Closure or paused subscriptions.
+  rank_by:
+  - measure: ter
+    why: Include the underlying fund’s cost for a FoF.
+  - measure: r3a
+    why: Typical 3-year experience.
+  - measure: sortino
+    why: Return per unit of downside.
+  skip:
+  - measure: alpha
+    why: Measured against Indian benchmarks, it would be meaningless.
+  - measure: beta
+    why: Same reason.
+  check_outside:
+  - Some schemes pause new money when RBI overseas limits are reached
+  - Overlap with your MSCI World and Nasdaq 100 ETFs
+  - 'Tax: slab rate if held under 24 months'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - vol
+  - sortino
+  chart:
+    x: vol
+    y: c3

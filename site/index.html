@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund Screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.chk .iv{white-space:nowrap}
+.chk input[type=number]{width:84px;height:40px;border:1px solid var(--line);background:var(--bg);padding:0 8px;text-align:right;font-size:16px}
+.op,.unit{color:var(--mute);white-space:nowrap;font-size:13px}
+.rank{margin:0;padding:0 0 0 20px;font-size:15px}
+.funnel{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:14px}
+.funnel b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.funnel span{color:var(--mute);font-size:15px}
+.podium{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pick{border:1px solid var(--line);padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pick:hover{border-color:var(--ink)}
+.pick.p1{background:var(--yel);color:var(--onyel);border-color:var(--onyel)}
+.pick .no{font-weight:800;font-size:14px}
+.pick .nm{font-weight:700;font-size:17px;line-height:1.25}
+.pick.p1 .nm{font-size:21px}
+.pick dl{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:4px 0 0;font-size:14px}
+.pick dt{opacity:.75}.pick dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.fig{position:relative;height:clamp(300px,34vw,460px);margin-top:14px;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.toggle{display:flex;gap:8px;align-items:center;font-size:15px}
+.toggle input{width:20px;height:20px;accent-color:var(--ink)}
+th[data-k]{cursor:pointer}th[data-k]:hover{background:var(--plane)}
+td.nm{white-space:normal;min-width:220px;text-align:left}
+td.nm small{display:block;color:var(--mute);font-size:13px}
+td.nm small.fail{color:var(--bad)}
+tr.out td{color:var(--mute)}
+tr.top1 td{background:color-mix(in srgb,var(--yel) 55%,transparent)}
+tr.top1 td,tr.top1 td small{color:var(--onyel)}
+.score{display:inline-flex;align-items:center;gap:6px}.score i{display:inline-block;height:8px;background:var(--ink);width:var(--w)}
+tr.top1 .score i{background:var(--onyel)}
+.cb{width:20px;height:20px;accent-color:var(--ink)}
+.cmpbar{position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cmpbar.on{display:flex}
+.cmp td.best{font-weight:800}.cmp td.best::after{content:" ★";color:var(--good)}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.ranges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ranges button{height:36px;padding:0 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.ranges button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gfig{position:relative;height:260px;border:1px solid var(--line)}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.checks .ic{font-weight:800}
+.checks .ok{color:var(--good)}.checks .no{color:var(--bad)}.checks .un{color:var(--mute)}
+.checks small{display:block;color:var(--mute)}
+.grp{margin-top:18px}
+.mtab td:first-child{text-align:left;white-space:normal}
+.hl{list-style:none;padding:0;margin:0}.hl li{padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.main,.rc{grid-template-columns:minmax(0,1fr)}.ctl{order:2}.pic{order:1}}
+@media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr)}.pick.p2 dl,.pick.p3 dl{display:none}.fig{height:280px}}
+@media(prefers-reduced-motion:no-preference){.pick{transition:transform .25s ease}.pick.flash{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Fund screener</h1>
+        <p class="sub" id="meta">Loading the latest data…</p>
+      </div>
+      <input class="search" id="q" type="search" placeholder="Search any fund or AMC" aria-label="Search any fund or AMC">
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Fund type"></nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap main">
+    <aside class="panel ctl" aria-label="Checks">
+      <h2 id="ptitle" style="font-size:24px">Checks</h2>
+      <p id="pdesc"></p>
+      <p><a class="lnk" id="why" href="guide.html">Why these checks? Open the filter guide</a></p>
+      <div id="subwrap"><label class="sel" for="sub" id="sublbl">Category</label><select id="sub"></select></div>
+      <h3 style="margin-top:16px">Must-pass checks</h3>
+      <div id="checks"></div>
+      <h3 style="margin-top:16px">Then ranked by</h3>
+      <ol class="rank" id="rank"></ol>
+      <h3 style="margin-top:16px">Risk-free rate</h3>
+      <div class="chk" style="grid-template-columns:minmax(0,1fr) auto"><label for="rf">Used for Sharpe, Sortino, alpha (%)</label><input type="number" id="rf" step="0.25"></div>
+      <button class="btn" id="reset" style="margin-top:14px;width:100%">Reset to suggested checks</button>
+    </aside>
+    <div class="pic">
+      <div class="funnel" id="funnel"></div>
+      <div class="podium" id="podium"></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Risk versus return of funds in this type"></svg></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="bar">
+      <h2 id="ttitle" style="margin:0">Ranked shortlist</h2>
+      <label class="toggle"><input type="checkbox" id="showall"> Show funds that fail a check</label>
+    </div>
+    <div class="scroll" id="tbl"></div>
+    <div id="cmp"></div>
+    <p class="note" id="srcnote">Data: AMFI daily NAVs, scheme list and expense-ratio disclosures, refreshed every night by your own pipeline. Benchmarks are long-running index funds. Exit loads are typical for the category: check the fund page on Coin before selling early. Past returns do not guarantee future returns. For research and learning, not investment advice.</p>
+  </div>
+</section>
+
+<div class="band cmpbar" id="cmpbar"><span id="cmpcount"></span>
+  <span style="display:flex;gap:10px"><button class="btn" id="cmpclear">Clear</button><button class="btn solid" id="cmpgo">Compare side by side</button></span></div>
+
+<dialog id="fund" aria-labelledby="fname"><div class="dlg-h"><div><h2 id="fname" style="margin:0 0 4px;font-size:26px"></h2><p class="sub" id="fsub" style="margin:0"></p></div><button class="x" data-close aria-label="Close">×</button></div><div class="dlg-b" id="fbody"></div></dialog>
+<dialog id="health" aria-labelledby="hname"><div class="dlg-h"><h2 id="hname" style="margin:0;font-size:26px">Data status</h2><button class="x" data-close aria-label="Close">×</button></div><div class="dlg-b" id="hbody"></div></dialog>
+
+<script type="module">
+import { $, esc, store, loadData, loadHealth, fmt, better, unit, val, screen, freshness, subField } from './assets/common.js';
+let D, M, FT, cur, rf, pick, sort = null, state;
+const fmtk = (k, v) => fmt(M, k, v);
+const amcS = a => a.replace(/\b(Asset Management|Asset Mgmt\.?|Management|Company|Limited|Private|Pvt\.?|Ltd\.?|Co\.|AMC|Investment Managers?|Mutual Fund|Money Managers|Funds?)\b\.?/gi, '').replace(/\(India\)/, '').replace(/\s+/g, ' ').trim() || a;
+
+function checksOf(ft) {
+  const saved = (state.checks || {})[ft.id];
+  return ft.must_pass.map((g, i) => ({ ...g, on: saved?.[i]?.on ?? true, value: saved?.[i]?.v ?? g.value }));
+}
+function tabs() {
+  $('#tabs').innerHTML = FT.map(f => `<button class="tab" role="tab" id="t-${esc(f.id)}">${esc(f.label)}</button>`).join('');
+  FT.forEach(f => $('#t-' + f.id).onclick = () => { state.tab = f.id; $('#q').value = ''; save(); load() });
+}
+function subOpts(ft) {
+  if (!ft.subgroup) return [];
+  const k = subField(ft.subgroup), c = {};
+  D.funds.filter(f => f.types.includes(ft.id) && f[k]).forEach(f => c[f[k]] = (c[f[k]] || 0) + 1);
+  return Object.keys(c).filter(x => ft.subgroup !== 'index_name' || c[x] > 1).sort((a, b) => c[b] - c[a]);
+}
+function load() {
+  cur = FT.find(f => f.id === state.tab) || FT[0];
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.id === 't-' + cur.id));
+  $('#ptitle').textContent = cur.label; $('#pdesc').textContent = cur.what; $('#why').href = 'guide.html#' + cur.id;
+  const opts = subOpts(cur); $('#subwrap').style.display = opts.length ? '' : 'none';
+  $('#sublbl').textContent = { category: 'Category', index_name: 'Index tracked', asset_class: 'Metal' }[cur.subgroup] || 'Group';
+  $('#sub').innerHTML = (cur.subgroup === 'category' ? '<option value="">All categories</option>' : '') + opts.map(o => `<option>${esc(o)}</option>`).join('');
+  const sv = (state.sub || {})[cur.id]; if (sv != null && (sv === '' || opts.includes(sv))) $('#sub').value = sv;
+  const cs = checksOf(cur);
+  $('#checks').innerHTML = cs.map((c, i) => { const m = M[c.measure] || { label: c.measure };
+    return `<div class="chk"><input type="checkbox" id="c${i}on" ${c.on ? 'checked' : ''} aria-label="Use ${esc(m.label)} check"><label for="c${i}v" title="${esc(c.why)}">${esc(m.label)}</label><span class="op">${c.op === '>=' ? 'at least' : 'at most'}</span><span class="iv"><input type="number" id="c${i}v" value="${c.value}" step="any" aria-label="${esc(m.label)} limit"> <span class="unit">${esc(unit(M, c.measure))}</span></span></div>` }).join('');
+  cs.forEach((c, i) => { $('#c' + i + 'on').onchange = saveChecks; $('#c' + i + 'v').oninput = saveChecks });
+  $('#rank').innerHTML = cur.rank_by.map(r => `<li title="${esc(r.why)}">${esc((M[r.measure] || {}).label || r.measure)} <span class="unit">${better(M, r.measure) === 'low' ? 'lower is better' : 'higher is better'}</span></li>`).join('');
+  sort = null; run();
+}
+function saveChecks() { state.checks = state.checks || {}; state.checks[cur.id] = cur.must_pass.map((g, i) => ({ on: $('#c' + i + 'on').checked, v: parseFloat($('#c' + i + 'v').value) })); save(); run() }
+function save() { state.sub = state.sub || {}; if (cur) state.sub[cur.id] = $('#sub').value; state.showall = $('#showall').checked; state.rf = rf; store.set('state', state) }
+
+function run() {
+  const q = $('#q').value.trim().toLowerCase();
+  let base, pass;
+  if (q) { base = D.funds.filter(f => (f.n + ' ' + f.amc + ' ' + (f.isin || '')).toLowerCase().includes(q)).slice(0, 200); base.forEach(f => { f._fail = []; f._unk = []; f._s = null }); pass = base }
+  else {
+    base = D.funds.filter(f => f.types.includes(cur.id));
+    const s = $('#sub').value; if (cur.subgroup && s) base = base.filter(f => f[subField(cur.subgroup)] === s);
+    pass = screen(cur, base, M, rf, cur.must_pass.map((g, i) => ({ ...g, on: $('#c' + i + 'on').checked, value: parseFloat($('#c' + i + 'v').value) })));
+  }
+  const top = q ? [] : pass.slice(0, 3);
+  $('#funnel').innerHTML = q ? `<b>${base.length}</b><span>funds match “${esc(q)}”</span>` : `<b>${base.length}</b><span>funds in this type</span><b>${pass.length}</b><span>pass every check</span>`;
+  $('#podium').innerHTML = q ? '<div class="empty" style="grid-column:1/-1">Search results are listed below. Click a fund for its report card, or clear the search to return to the screen.</div>' :
+    top.length ? top.map((f, i) => `<button class="pick p${i + 1}" data-code="${f.code}"><span class="no">${i ? '#' + (i + 1) : '#1 Top pick'} · score ${f._s}${f._unk.length ? ' · no data: ' + esc(f._unk.join(', ')) : ''}</span><span class="nm">${esc(f.n)}</span><dl>${cur.rank_by.slice(0, 3).map(r => r.measure).concat(['aum']).map(k => `<dt>${esc(M[k]?.label || k)}</dt><dd>${fmtk(k, val(f, k, rf))}</dd>`).join('')}</dl></button>`).join('') :
+    '<div class="empty" style="grid-column:1/-1">No fund passes every check. Loosen a limit on the left, or untick a check.</div>';
+  document.querySelectorAll('.pick.p1').forEach(e => { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 250) });
+  document.querySelectorAll('.pick').forEach(b => b.onclick = () => openFund(+b.dataset.code));
+  lastChart = { base, pass, top, q }; draw(); table(base, pass, q); cmpbar();
+  $('#ttitle').textContent = q ? 'Search results' : 'Ranked shortlist';
+}
+
+let lastChart = null;
+function nice(lo, hi, n) { const span = hi - lo || 1, st0 = span / n, mag = 10 ** Math.floor(Math.log10(st0)), st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= st0); const a = Math.floor(lo / st) * st, t = []; for (let v = a; v <= hi + st * .5; v += st) t.push(+v.toFixed(6)); return t }
+function draw() {
+  const s = $('#chart'); if (!lastChart) return; const { base, pass, top, q } = lastChart; const W = s.clientWidth, H = s.clientHeight;
+  const xk = q ? 'vol' : cur.chart.x, yk = q ? 'c3' : cur.chart.y, pts = base.filter(f => val(f, xk, rf) != null && val(f, yk, rf) != null);
+  $('#legend').innerHTML = `<span><i class="dot" style="background:var(--line)"></i>Fails a check</span><span><i class="dot" style="background:var(--ink)"></i>Passes</span><span><i class="dot" style="background:var(--yel);outline:1px solid var(--ink)"></i>Top 3 (numbered as in the cards)</span><span>${esc(M[xk].label)} → (${better(M, xk) === 'low' ? 'left is better' : 'right is better'}), ${esc(M[yk].label)} ↑ (${better(M, yk) === 'low' ? 'lower is better' : 'higher is better'})</span>`;
+  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Not enough data to chart these funds</text>`; return }
+  const L = W < 520 ? 46 : 58, R = 16, T = 30, B = 40, xs = pts.map(f => val(f, xk, rf)), ys = pts.map(f => val(f, yk, rf));
+  const xt = nice(Math.min(...xs), Math.max(...xs), W < 520 ? 4 : 6), yt = nice(Math.min(...ys), Math.max(...ys), 5);
+  const x0 = xt[0], x1 = xt.at(-1), y0 = yt[0], y1 = yt.at(-1), X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0 || 1) * (H - T - B);
+  const pu = k => ['pct', 'pct0', 'pct3'].includes(M[k].format) ? '%' : '';
+  let g = yt.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(3)}${pu(yk)}</text>`).join('');
+  g += xt.map(v => `<text x="${X(v)}" y="${H - B + 20}" text-anchor="middle">${+v.toFixed(3)}${pu(xk)}</text>`).join('');
+  g += `<text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(M[xk].label)}</text><text x="${L}" y="16">${esc(M[yk].label)} ↑</text>`;
+  const ps = new Set(pass);
+  g += pts.filter(f => !ps.has(f)).map(f => `<circle cx="${X(val(f, xk, rf))}" cy="${Y(val(f, yk, rf))}" r="4" fill="var(--line)"><title>${esc(f.n)}</title></circle>`).join('');
+  g += pts.filter(f => ps.has(f) && !top.includes(f)).map(f => `<circle cx="${X(val(f, xk, rf))}" cy="${Y(val(f, yk, rf))}" r="5" fill="var(--ink)"><title>${esc(f.n)}</title></circle>`).join('');
+  g += top.filter(f => val(f, xk, rf) != null && val(f, yk, rf) != null).map((f, i) => { const cx = X(val(f, xk, rf)), cy = Y(val(f, yk, rf));
+    return `<circle cx="${cx}" cy="${cy}" r="9" fill="#ffe600" stroke="#111" stroke-width="1.5"><title>${esc(f.n)}</title></circle><text x="${cx}" y="${cy + 4}" text-anchor="middle" style="fill:#111;stroke:none;font-weight:800">${i + 1}</text>` }).join('');
+  s.innerHTML = g;
+}
+const rz = new ResizeObserver(draw); rz.observe($('#chart'));
+
+function table(base, pass, q) {
+  const show = q ? base : ($('#showall').checked ? pass.concat(base.filter(f => f._fail.length)) : pass);
+  const cols = q ? ['ter', 'aum', 'age', 'r1y', 'c3', 'c5', 'vol', 'mdd', 'sortino'] : cur.table_columns;
+  let rows = show.slice();
+  if (sort) rows.sort((a, b) => { const g = f => sort.k === '_s' ? f._s : sort.k === 'n' ? f.n : val(f, sort.k, rf); const va = g(a), vb = g(b); if (va == null) return 1; if (vb == null) return -1; return sort.d * (va > vb ? 1 : va < vb ? -1 : 0) });
+  const hd = `<tr><th class="l">Compare</th><th class="l" data-k="n">Fund</th>${q ? '<th class="l">Category</th>' : '<th data-k="_s" title="Average rank across the ranking measures, 100 = best">Score</th>'}${cols.map(k => `<th data-k="${k}" title="${esc(M[k]?.what)}">${esc(M[k]?.label || k)}</th>`).join('')}<th class="l">Typical exit load</th></tr>`;
+  const body = rows.map(f => { const fail = f._fail && f._fail.length, t1 = !q && !fail && f === pass[0];
+    return `<tr class="${fail ? 'out' : ''}${t1 ? ' top1' : ''}"><td class="l"><input type="checkbox" class="cb" data-c="${f.code}" ${pick.has(f.code) ? 'checked' : ''} aria-label="Compare ${esc(f.n)}"></td><td class="nm"><button class="mbtn" data-code="${f.code}">${esc(f.n)}</button><small${fail ? ' class="fail"' : ''}>${fail ? 'Fails: ' + esc(f._fail.join(', ')) : esc(amcS(f.amc)) + ' · ' + esc(f.st) + (f._unk?.length ? ' · no data: ' + esc(f._unk.join(', ')) : '')}</small></td>${q ? `<td class="l">${esc(f.cat)}</td>` : `<td class="num">${f._s == null ? '–' : `<span class="score"><i style="--w:${Math.max(2, f._s * .5)}px"></i>${f._s}</span>`}</td>`}${cols.map(k => `<td class="num">${fmtk(k, val(f, k, rf))}</td>`).join('')}<td class="l">${esc(f.el)}</td></tr>` }).join('');
+  $('#tbl').innerHTML = rows.length ? `<table>${hd}${body}</table>` : '<div class="empty">No funds to show.</div>';
+  $('#tbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k, d0 = k === 'n' ? 1 : k === '_s' ? -1 : (better(M, k) === 'low' ? 1 : -1); sort = sort && sort.k === k ? { k, d: -sort.d } : { k, d: d0 }; table(base, pass, q) });
+  $('#tbl').querySelectorAll('.cb').forEach(cb => cb.onchange = () => { const c = +cb.dataset.c; cb.checked ? pick.add(c) : pick.delete(c); if (pick.size > 4) pick.delete([...pick][0]); store.set('pick', [...pick]); cmpbar(); if ($('#cmp').innerHTML) compare() });
+  $('#tbl').querySelectorAll('.mbtn').forEach(b => b.onclick = () => openFund(+b.dataset.code));
+}
+function cmpbar() { $('#cmpbar').classList.toggle('on', pick.size > 0); $('#cmpcount').textContent = `${pick.size} fund${pick.size === 1 ? '' : 's'} selected (up to 4)` }
+const ALL = ['aum', 'age', 'ber', 'ter', 'terR', 'ret1m', 'ret3m', 'ret6m', 'r1y', 'c3', 'c5', 'c10', 'cinc', 'r1a', 'r3a', 'r3m', 'pos', 'w1y', 'vol', 'mdd', 'sharpe', 'sortino', 'beta', 'alpha', 'up', 'dn', 'beat', 'te', 'td'];
+function compare() {
+  const fs = [...pick].map(c => D.funds.find(f => f.code === c)).filter(Boolean); if (!fs.length) { $('#cmp').innerHTML = ''; return }
+  const rows = ALL.filter(k => fs.some(f => val(f, k, rf) != null)).map(k => { const vs = fs.map(f => val(f, k, rf)), ok = vs.filter(v => v != null); let best = null;
+    if (ok.length > 1 && better(M, k) !== 'none') best = better(M, k) === 'low' ? Math.min(...ok) : Math.max(...ok);
+    return `<tr><td class="l" title="${esc(M[k]?.what)}">${esc(M[k]?.label || k)}</td>${vs.map(v => `<td class="num${v != null && v === best ? ' best' : ''}">${fmtk(k, v)}</td>`).join('')}</tr>` }).join('');
+  $('#cmp').innerHTML = `<h2 style="font-size:24px;margin:26px 0 10px">Side by side</h2><div class="scroll"><table class="cmp"><tr><th class="l">Measure</th>${fs.map(f => `<th class="l" style="white-space:normal;min-width:160px">${esc(f.n)}</th>`).join('')}</tr><tr><td class="l">Category</td>${fs.map(f => `<td class="l" style="white-space:normal">${esc(f.cat)}</td>`).join('')}</tr>${rows}<tr><td class="l">Benchmark</td>${fs.map(f => `<td class="l" style="white-space:normal">${esc(f.bn || '–')}</td>`).join('')}</tr><tr><td class="l">Typical exit load</td>${fs.map(f => `<td class="l" style="white-space:normal">${esc(f.el)}</td>`).join('')}</tr></table></div><p class="note">★ marks the best value in each row. Compare funds of the same type; across types the stars mean little.</p>`;
+  $('#cmp').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- fund report card ----------
+const GROUPS = [['Returns', ['ret1m', 'ret3m', 'ret6m', 'r1y', 'c3', 'c5', 'c10', 'cinc']], ['Consistency (rolling returns)', ['r1a', 'r3a', 'r3m', 'pos', 'w1y']], ['Risk', ['vol', 'dd', 'mdd', 'sharpe', 'sortino']], ['Against the benchmark', ['b3', 'beta', 'alpha', 'up', 'dn', 'beat']], ['Index tracking (vs median of peers)', ['te', 'td']], ['Cost and size', ['ber', 'ter', 'terR', 'aum', 'age']]];
+let hist = null, range = '5Y';
+async function openFund(code) {
+  const f = D.funds.find(x => x.code === code); if (!f) return;
+  const ft = FT.find(t => f.types.includes(t.id) && t.id === cur.id) || FT.find(t => f.types.includes(t.id));
+  $('#fname').textContent = f.n; $('#fsub').textContent = [amcS(f.amc), f.cat, f.st, f.plan].filter(Boolean).join(' · ');
+  const facts = [['NAV', `₹${fmt(M, 'nav', f.nav)} on ${f.navd}`], ['Market-cap focus', f.cap], ['Index tracked', f.ix], ['Benchmark', f.bn], ['Typical exit load', f.el + ' (check fund page)'], ['Minimum investment', f.min ? '₹' + f.min.toLocaleString('en-IN') : null], ['AUM period', f.aump], ['ISIN', f.isin], ['AMFI scheme code', String(f.code)]].filter(x => x[1]);
+  let chk = '';
+  if (ft) {
+    const cs = checksOf(ft);
+    chk = `<div class="grp"><h3>Checks for this type: ${esc(ft.label)}</h3><ul class="checks">${cs.map(c => { const v = val(f, c.measure, rf), m = M[c.measure] || { label: c.measure };
+      const st = !c.on ? ['un', '–', 'check switched off'] : v == null ? (c.missing === 'pass' ? ['un', '?', 'no data (not counted against the fund)'] : ['no', '✕', 'no data']) : ((c.op === '>=' ? v >= c.value : v <= c.value) ? ['ok', '✓', 'passes'] : ['no', '✕', 'fails']);
+      return `<li><span class="ic ${st[0]}">${st[1]}</span><span><b>${esc(m.label)}</b> ${c.op === '>=' ? 'at least' : 'at most'} ${fmtk(c.measure, c.value)}<small>${esc(c.why)}</small></span><span class="num">${fmtk(c.measure, v)}<small>${st[2]}</small></span></li>` }).join('')}</ul>
+      ${ft.skip?.length ? `<p class="note">Not meaningful for this type: ${ft.skip.map(s => esc(M[s.measure]?.label || s.measure)).join(', ')}.</p>` : ''}</div>`;
+  }
+  const groups = GROUPS.map(([t, ks]) => { const r = ks.filter(k => val(f, k, rf) != null); return r.length ? `<div class="grp"><h3>${t}</h3><table class="mtab">${r.map(k => `<tr><td title="${esc(M[k]?.what)}">${esc(M[k]?.label || k)}</td><td class="num">${fmtk(k, val(f, k, rf))}</td></tr>`).join('')}</table></div>` : '' }).join('');
+  $('#fbody').innerHTML = `<div class="rc"><div><dl class="facts">${facts.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>${chk}</div>
+    <div><h3>Growth of ₹10,000</h3><div class="ranges" id="ranges">${['1Y', '3Y', '5Y', '10Y', 'Max'].map(r => `<button aria-pressed="${r === range}" data-r="${r}">${r}</button>`).join('')}</div><div class="gfig"><svg id="gchart" role="img" aria-label="Growth of 10,000 rupees"></svg></div><p class="note" id="gnote">Weekly NAV, adjusted for unit splits.</p>${groups}</div></div>`;
+  $('#fund').showModal(); hist = null; gdraw();
+  document.querySelectorAll('#ranges button').forEach(b => b.onclick = () => { range = b.dataset.r; document.querySelectorAll('#ranges button').forEach(x => x.setAttribute('aria-pressed', x === b)); gdraw() });
+  try { const r = await fetch(`data/history/${code}.json`); hist = r.ok ? await r.json() : []; } catch (e) { hist = [] }
+  gdraw();
+}
+function gdraw() {
+  const s = $('#gchart'); if (!s) return; const W = s.clientWidth, H = s.clientHeight;
+  if (!hist) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Loading history…</text>`; return }
+  if (hist.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No history available</text>`; return }
+  const end = new Date(hist.at(-1)[0]), yrs = { '1Y': 1, '3Y': 3, '5Y': 5, '10Y': 10 }[range];
+  const from = yrs ? new Date(end.getFullYear() - yrs, end.getMonth(), end.getDate()) : new Date(0);
+  const p = hist.filter(x => new Date(x[0]) >= from); if (p.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Fund is younger than ${range}</text>`; return }
+  const v = p.map(x => 10000 * x[1] / p[0][1]), t = p.map(x => new Date(x[0]).getTime());
+  const L = 64, R = 14, T = 14, B = 30, lo = Math.min(...v), hi = Math.max(...v), yt = nice(lo, hi, 4);
+  const X = x => L + (x - t[0]) / (t.at(-1) - t[0]) * (W - L - R), Y = y => H - B - (y - yt[0]) / (yt.at(-1) - yt[0] || 1) * (H - T - B);
+  let g = yt.map(y => `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">₹${Math.round(y).toLocaleString('en-IN')}</text>`).join('');
+  const y0 = new Date(t[0]).getFullYear(), y1 = new Date(t.at(-1)).getFullYear(), step = Math.max(1, Math.ceil((y1 - y0) / (W < 520 ? 3 : 6)));
+  for (let y = y0 + 1; y <= y1; y += step) { const tx = new Date(y, 0, 1).getTime(); g += `<text x="${X(tx)}" y="${H - 8}" text-anchor="middle">${y}</text>` }
+  const d = v.map((y, i) => `${i ? 'L' : 'M'}${X(t[i]).toFixed(1)},${Y(y).toFixed(1)}`).join('');
+  g += `<path d="${d} L${X(t.at(-1))},${H - B} L${X(t[0])},${H - B}Z" fill="color-mix(in srgb,var(--yel) 45%,transparent)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  g += `<circle cx="${X(t.at(-1))}" cy="${Y(v.at(-1))}" r="4" fill="var(--ink)"/>`;
+  s.innerHTML = g;
+  const n = $('#gnote'); if (n) n.textContent = `₹10,000 on ${p[0][0]} became ₹${Math.round(v.at(-1)).toLocaleString('en-IN')} by ${p.at(-1)[0]}. Weekly NAV, adjusted for unit splits.`;
+}
+const grz = new ResizeObserver(() => gdraw());
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close() });
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close() }));
+
+async function showHealth(h) {
+  const st = { ok: 'OK', warn: 'Warning', fail: 'Problem' };
+  $('#hbody').innerHTML = !h ? '<p>No status file found.</p>' : `<p>Last pipeline run: <b>${esc(h.run_date)}</b> (mode: ${esc(h.mode)}).</p><h3>Checks</h3><ul class="hl">${h.checks.map(c => `<li><b>${esc(st[c.status] || c.status)}</b> · ${esc(c.check)}: ${esc(c.detail)}</li>`).join('')}</ul><h3 style="margin-top:16px">Sources</h3><ul class="hl">${h.sources.map(s => `<li><b>${s.ok ? 'OK' : 'Failed'}</b> · ${esc(s.source)}${s.rows != null ? ' · ' + s.rows.toLocaleString('en-IN') + ' rows' : ''}<br><small style="color:var(--mute)">${esc(s.detail)}</small></li>`).join('')}</ul>`;
+  $('#health').showModal();
+}
+
+$('#sub').onchange = () => { save(); run() }; $('#showall').onchange = () => { save(); run() }; $('#q').oninput = () => run();
+$('#rf').oninput = () => { rf = parseFloat($('#rf').value) || 0; save(); run(); if ($('#cmp').innerHTML) compare() };
+$('#reset').onclick = () => { if (state.checks) delete state.checks[cur.id]; save(); load() };
+$('#cmpgo').onclick = compare; $('#cmpclear').onclick = () => { pick.clear(); store.set('pick', []); $('#cmp').innerHTML = ''; run() };
+
+try {
+  D = await loadData(); M = D.M; FT = D.rules.fund_types;
+  state = store.get('state', {}); state.tab = (location.hash || '').slice(1) || state.tab || FT[0].id;
+  rf = state.rf ?? D.rules.settings.risk_free_rate_pct; $('#rf').value = rf; $('#showall').checked = !!state.showall;
+  pick = new Set(store.get('pick', []).filter(c => D.funds.some(f => f.code === c)));
+  const fr = freshness(D.latest), h = await loadHealth(), lvl = !h ? 'warn' : h.ok ? (h.checks.some(c => c.status === 'warn') ? 'warn' : 'ok') : 'fail';
+  $('#meta').innerHTML = `${D.funds.length.toLocaleString('en-IN')} Indian mutual funds (Direct Growth and ETFs) · NAVs to <b>${esc(fr.nav)}</b> · <button class="status ${lvl}" id="hbtn"><i></i>Data status</button> · <a href="guide.html">Filter guide</a>`;
+  $('#hbtn').onclick = () => showHealth(h);
+  tabs(); load();
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (FT.some(f => f.id === id)) { state.tab = id; load() } });
+} catch (e) {
+  $('#meta').textContent = 'Could not load data/latest.json. Run the pipeline first (see README), or serve this folder with a web server.';
+}
+</script>
+</body>
+</html>

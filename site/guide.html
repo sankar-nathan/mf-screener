@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund filter guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{border-bottom:1px solid var(--line);padding:14px 0}
+.steps .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.steps b{font-size:17px}
+.steps small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.kill{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip{position:relative;height:34px;margin-top:10px}
+.strip .ax{position:absolute;left:0;right:0;top:14px;height:6px;background:var(--plane)}
+.strip .iq{position:absolute;top:10px;height:14px;background:var(--line)}
+.strip .md{position:absolute;top:6px;width:2px;height:22px;background:var(--ink)}
+.strip .th{position:absolute;top:0;width:3px;height:34px;background:var(--yel);outline:1px solid var(--ink)}
+.slab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:2px}
+.fun{display:flex;flex-direction:column;gap:6px}
+.fun div{display:flex;align-items:center;gap:10px;font-size:15px}
+.fun i{display:block;height:22px;background:var(--ink);min-width:2px}
+.fun div:last-child i{background:var(--yel);outline:1px solid var(--ink)}
+.fun span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border:1px solid var(--line);padding:2px 10px;margin:2px 4px 2px 0;font-size:14px}
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:1px solid var(--line);padding:14px;background:var(--bg)}
+.card h3{margin:0 0 6px}
+.card p{margin:6px 0;font-size:15px}
+.card .k{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-top:10px}
+.gv{font-size:14px;margin:4px 0 0;padding-left:18px}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top"><div><h1>Fund filter guide</h1><p class="sub" id="meta">Loading…</p></div><a class="btn solid" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Open the screener</a></div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Fund type"></nav>
+  </div>
+</header>
+<section class="band"><div class="wrap" id="body"></div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>Every measure explained</h2><p class="sub">What it means, how it is calculated, and what a good value looks like.</p><input class="search" id="mq" type="search" placeholder="Filter measures" aria-label="Filter measures" style="margin:10px 0 16px"><div class="dict" id="dict"></div>
+<p class="note">This page is generated from config/rules.yaml and config/measures.yaml, and the bars use tonight's data, so it never goes out of date. Edit those files to change the rules for both the screener and this guide.</p></div></section>
+<script type="module">
+import { $, esc, loadData, fmt, better, val, screen, quantiles, freshness } from './assets/common.js';
+let D, M, FT, rf;
+const lbl = k => (M[k] || {}).label || k;
+function strip(k, base, th) {
+  const q = quantiles(base.map(f => val(f, k, rf))); if (!q) return '<small>Not enough data to show the spread.</small>';
+  let lo = q[0], hi = q[4]; if (th != null) { lo = Math.min(lo, th); hi = Math.max(hi, th) } const P = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(1) + '%';
+  return `<div class="strip" aria-hidden="true"><div class="ax"></div><div class="iq" style="left:${P(q[1])};width:calc(${P(q[3])} - ${P(q[1])})"></div><div class="md" style="left:${P(q[2])}"></div>${th != null ? `<div class="th" style="left:${P(th)}" title="Limit"></div>` : ''}</div>
+  <div class="slab"><span>10% of funds: ${fmt(M, k, q[0])}</span><span>median ${fmt(M, k, q[2])}</span><span>90%: ${fmt(M, k, q[4])}</span></div>`;
+}
+function show(id) {
+  const ft = FT.find(f => f.id === id) || FT[0];
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.id === 't-' + ft.id));
+  const base = D.funds.filter(f => f.types.includes(ft.id));
+  // live funnel: apply the checks one by one
+  let left = base.length; const fun = [['All ' + ft.label.toLowerCase() + ' funds', left]];
+  const steps = ft.must_pass.map((c, i) => { const on = ft.must_pass.slice(0, i + 1).map(x => ({ ...x, on: true }));
+    const n = screen(ft, base.slice(), M, rf, on).length, drop = left - n; left = n; fun.push(['+ ' + lbl(c.measure), n]);
+    return `<li><div class="hd"><b>${esc(lbl(c.measure))} ${c.op === '>=' ? 'at least' : 'at most'} ${fmt(M, c.measure, c.value)}</b><span class="kill">removes ${drop}</span></div><small><b>Why:</b> ${esc(c.why)}</small><small><b>If you skip it:</b> ${esc(c.if_skipped)}</small>${c.missing === 'pass' ? '<small>Funds with no data for this are kept (the data source does not cover every fund).</small>' : ''}${strip(c.measure, base, c.value)}</li>` }).join('');
+  const mx = base.length || 1;
+  const funnel = fun.map(([t, n]) => `<div><i style="width:${Math.max(.5, n / mx * 60)}%"></i><span>${n} · ${esc(t)}</span></div>`).join('');
+  const rank = ft.rank_by.map(r => `<li><div class="hd"><b>${esc(lbl(r.measure))}</b><span class="kill">${better(M, r.measure) === 'low' ? 'lower is better' : 'higher is better'}</span></div><small>${esc(r.why)}</small>${strip(r.measure, base, null)}</li>`).join('');
+  const skip = (ft.skip || []).map(r => `<li><b>${esc(lbl(r.measure))}</b><small>${esc(r.why)}</small></li>`).join('');
+  const out = (ft.check_outside || []).map(x => `<li>${esc(x)}</li>`).join('');
+  $('#body').innerHTML = `<h2 style="font-size:30px;margin-top:0">${esc(ft.label)}</h2><p style="max-width:70ch;font-size:17px">${esc(ft.what)}</p><p style="max-width:70ch"><b>Suits:</b> ${esc(ft.suits)}</p>
+  <div class="lay"><div><h3>Step 1 · Must-pass checks</h3><p class="sub">A fund that fails any of these is removed. Counts use tonight's data.</p><ol class="steps">${steps}</ol></div>
+  <div><h3>How the list shrinks</h3><div class="fun">${funnel}</div>
+  <h3 style="margin-top:22px">Step 2 · Rank the survivors by</h3><p class="sub">Each fund gets a 0–100 score: its average position across these measures.</p><ol class="steps">${rank}</ol>
+  ${skip ? `<h3 style="margin-top:22px">Not used for this type, and why</h3><ul class="steps">${skip}</ul>` : ''}
+  ${out ? `<h3 style="margin-top:22px">Check yourself, outside the data</h3><ul class="steps">${out}</ul>` : ''}
+  <p style="margin-top:18px"><a class="btn solid" href="index.html#${esc(ft.id)}" style="display:inline-flex;align-items:center;text-decoration:none">See the ranked ${esc(ft.label.toLowerCase())} list</a></p></div></div>`;
+  history.replaceState(null, '', '#' + ft.id);
+}
+function dict() {
+  const q = $('#mq').value.trim().toLowerCase();
+  $('#dict').innerHTML = Object.entries(M).filter(([k, m]) => !q || (m.label + ' ' + m.what).toLowerCase().includes(q)).map(([k, m]) => `<div class="card" id="m-${esc(k)}"><h3>${esc(m.label)}</h3><p>${esc(m.what)}</p>${m.how ? `<div class="k">How it is calculated</div><p>${esc(m.how)}</p>` : ''}${m.example ? `<div class="k">Example</div><p>${esc(m.example)}</p>` : ''}${m.good_values?.length ? `<div class="k">Good values</div><ul class="gv">${m.good_values.map(g => `<li>${esc(g.context)}: <b>${esc(g.value)}</b></li>`).join('')}</ul>` : ''}${m.why ? `<div class="k">Why it matters</div><p>${esc(m.why)}</p>` : ''}${m.watch_out ? `<div class="k">Watch out</div><p>${esc(m.watch_out)}</p>` : ''}</div>`).join('') || '<div class="empty">No measure matches.</div>';
+}
+try {
+  D = await loadData(); M = D.M; FT = D.rules.fund_types; rf = D.rules.settings.risk_free_rate_pct;
+  $('#meta').textContent = `${FT.length} fund types · ${Object.keys(M).length} measures · live counts from NAVs to ${freshness(D.latest).nav}`;
+  $('#tabs').innerHTML = FT.map(f => `<button class="tab" role="tab" id="t-${esc(f.id)}">${esc(f.label)}</button>`).join('');
+  FT.forEach(f => $('#t-' + f.id).onclick = () => show(f.id));
+  show(location.hash.slice(1)); dict(); $('#mq').oninput = dict;
+} catch (e) { $('#meta').textContent = 'Could not load data. Run the pipeline first (see README).' }
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* VOICE work: a precise research tool, calm and exact
+   IDEA an analyst's screening sheet: fund-type tabs, pass/fail checks, ranked shortlist with the winner tagged in safety yellow
+   PICTURE live shortlist (top 3) beside a risk-vs-return map of every fund in the type; fund report card with growth chart
+   COLOUR white, black ink, concrete #d8d8d4 planes, safety yellow #ffe600 for the top pick and limits; night #1a1a19
+   TYPE Hanken Grotesk 800 titles, Hanken Grotesk text (system font when offline)
+   LAYOUT title + search on top, tabs, controls left / picture right, ranked table below; phone stacks title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f1f1ee);--mute:light-dark(#57574f,#a9a9a3);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#f2f2f0,#232321);--line:light-dark(#c9c9c4,#3b3b38);--yel:#ffe600;--onyel:#111;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1e6b3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:22px max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--plane);padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 8px;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.sub a,.lnk{color:inherit;text-underline-offset:3px}
+input,select,button{font:inherit;color:inherit}
+.search{width:min(360px,100%);height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);font-size:16px}
+.tabs{display:flex;overflow-x:auto;margin-top:18px}
+.tab{flex:none;height:44px;padding:0 16px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tab[aria-selected=true]{background:var(--bg);border-bottom-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.status{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--good);display:inline-block}
+.status.warn i{background:#e0a400}.status.fail i{background:var(--bad)}
+.panel{border:1px solid var(--line);background:var(--soft);padding:18px}
+.panel p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+label.sel{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+select{width:100%;height:44px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.btn{height:44px;padding:0 18px;border:1px solid currentColor;background:transparent;cursor:pointer;font-weight:700}
+.btn.solid{background:var(--yel);color:var(--onyel);border-color:var(--yel)}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);font-weight:700;vertical-align:bottom}
+th.l,td.l{text-align:left}
+td.num{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:3px 10px;border:1px solid var(--onyel);background:var(--yel);color:var(--onyel);font-weight:700;font-size:14px;white-space:nowrap}
+.chip.dir{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}
+.empty{padding:22px;border:1px dashed var(--line);color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.mbtn{font:inherit;font-weight:700;background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;text-align:left;min-height:32px}
+dialog{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0;max-width:min(980px,96vw);width:100%;max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{display:flex;gap:12px;justify-content:space-between;align-items:start;padding:18px 20px;background:var(--plane);position:sticky;top:0;z-index:2}
+.dlg-b{padding:18px 20px}
+.x{width:44px;height:44px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-size:20px;flex:none}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}}
