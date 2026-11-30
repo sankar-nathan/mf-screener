@@ -20,7 +20,8 @@ h3{font-size:18px;margin:0 0 8px;font-weight:700}
 .sub a,.lnk{color:inherit;text-underline-offset:3px}
 input,select,button{font:inherit;color:inherit}
 .search{width:min(360px,100%);height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);font-size:16px}
-.tabs{display:flex;overflow-x:auto;margin-top:18px}
+.tabs{display:flex;flex-wrap:wrap;margin-top:18px}
+@media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto}}
 .tab{flex:none;height:44px;padding:0 16px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
 .tab:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .tab[aria-selected=true]{background:var(--bg);border-bottom-color:var(--ink)}

@@ -28,16 +28,31 @@ category_aliases:
   "Equity Funds": "Index Funds"
   "Index Funds": "Index Funds"
   "Debt Funds": "Index Funds (Debt)"
+  "Hybrid Fund": "Index Funds (Hybrid)"          # AMFI 2026: "Index Funds - Hybrid Fund"
+  # AMFI 2026 recategorisation (old and new names appear side by side for a while)
+  "Ultra Short to Short Term Fund": "Low Duration Fund"
+  "Medium to Long Term Fund": "Medium to Long Duration Fund"
+  "Long Term Fund": "Long Duration Fund"
+  "Floating Interest Rates Fund": "Floater Fund"
+  "10-year Constant Maturity Gilt Fund": "Gilt Fund with 10 year constant duration"
+  "Children's Fund": "Children's Fund"
+  "Children s Fund": "Children's Fund"
+  "Childrens' Fund": "Children's Fund"
+  "Gold ETF": "Gold ETF"
+  "Silver ETF": "Silver ETF"
 
 # Plan/option detection on the full NAV name. One row per scheme is kept, in this priority.
 plan_priority:
   - {name: "Direct - Growth", when: "direct.*(?:growth|cumulative)|(?:growth|cumulative).*direct"}
   - {name: "Direct - Growth", when: "direct"}
   - {name: "ETF (exchange traded)", when_category: "ETF"}
-  - {name: "Growth (only plan listed)", when: "growth|cumulative"}
-  - {name: "Growth (only plan listed)", when: "."}   # a scheme that publishes a single plan without plan words
+  - {name: "Growth (only plan listed)", when: "^(?!.*\\bregular\\b).*(?:growth|cumulative)"}
+  - {name: "Growth (only plan listed)", when: "^(?!.*\\bregular\\b)."}   # a single plan without plan words
+  - {name: "Regular - Growth (no Direct Growth published)", when: "."}  # used only if the scheme has nothing better
+# Segregated (side-pocket) portfolios of defaulted bonds are skipped: they cannot be bought.
+# Liquid ETFs that only have an IDCW option (e.g. Liquid BeES) are skipped: their NAV stays near 1,000, so returns cannot be measured from it.
 # Payout / dividend options are skipped; names like "Dividend Yield" or "Stable Dividend 50 ETF" are kept.
-exclude_option: "idcw|bonus|payout|reinvest|income distribution|cash option|unclaimed|(?:-|\\b(?:monthly|quarterly|weekly|daily|annual|half yearly|regular|direct|plan))\\s*dividend(?! yield| opportunit| leader)|dividend\\s*(?:option|plan|payout|reinvest|-|$)"
+exclude_option: "segregated portfolio(?!s)|\\(\\s*segregated\\s*-|idcw|bonus|payout|reinvest|income distribution|cash option|unclaimed|(?:-|\\b(?:monthly|quarterly|weekly|daily|annual|half yearly|regular|direct|plan))\\s*dividend(?! yield| opportunit| leader)|dividend\\s*(?:option|plan|payout|reinvest|-|$)"
 
 # Name patterns used for index funds, ETFs and FoFs (to find what they track)
 name_rules:

@@ -55,6 +55,17 @@ jobs:
       - name: Run the pipeline
         run: python -m mfpipe run --store store --site site --mode "${{ inputs.mode || 'auto' }}"
 
+      - name: Audit every fund against today's AMFI file
+        run: |
+          f=$(ls -1 store/raw/*/NAVAll.txt.gz 2>/dev/null | tail -1)
+          if [ -n "$f" ]; then
+            gunzip -c "$f" > /tmp/NAVAll.txt
+            python tools/audit.py /tmp/NAVAll.txt site --store store
+            python tools/recompute_check.py store site
+          else
+            echo "No AMFI file today (mirror mode); audit skipped."
+          fi
+
       - name: Save the data store
         if: always() && hashFiles('store/nav.parquet') != ''
         run: gh release upload data-store store/*.parquet --clobber

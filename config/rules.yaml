@@ -570,6 +570,7 @@ fund_types:
     - Equity Savings
     - Balanced Hybrid Fund
     - Conservative Hybrid Fund
+    - Index Funds (Hybrid)
     structure:
     - Active
     - Index fund
@@ -703,6 +704,12 @@ fund_types:
     - Gilt Fund
     - Dynamic Bond
     - Medium Duration Fund
+    - Medium to Long Duration Fund
+    - Long Duration Fund
+    - Floater Fund
+    - Gilt Fund with 10 year constant duration
+    - Credit Risk Fund
+    - Sectoral Debt Fund
   subgroup: category
   must_pass:
   - measure: age
@@ -844,6 +851,170 @@ fund_types:
   - c5
   - r3a
   - vol
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: debtidx
+  label: Target maturity & debt index
+  what: Passive bond funds that track a debt index, mostly target-maturity funds (SDL, G-Sec, PSU bond indices) that mature on a fixed date.
+  suits: Money you need on a known date. Holding to maturity gives a fairly predictable return.
+  match:
+    asset_class:
+    - Debt
+    structure:
+    - Index fund
+  must_pass:
+  - measure: aum
+    op: '>='
+    value: 300
+    missing: pass
+    why: Very small debt index funds can be closed or merged, and trade costs weigh more. (AMFI does not publish fund size for some of these, so missing data is not held against a fund.)
+    if_skipped: Closure risk.
+  - measure: ter
+    op: <=
+    value: 0.35
+    missing: pass
+    why: A passive bond fund should be cheap; the fee comes straight out of a modest yield.
+    if_skipped: You pay active-fund fees for an index.
+  rank_by:
+  - measure: ter
+    why: Cheaper is better for the same index.
+  - measure: te
+    why: How closely it follows the index (lower is better).
+  - measure: aum
+    why: Bigger funds trade bonds more cheaply.
+  skip:
+  - measure: age
+    why: Target-maturity funds are young by design; a 5-year rule would remove almost all of them.
+  - measure: beta
+    why: No equity benchmark.
+  - measure: alpha
+    why: No equity benchmark.
+  check_outside:
+  - Maturity date and current yield to maturity (YTM), from the factsheet
+  - 'Tax: gains are taxed at your slab rate'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - te
+  - td
+  - vol
+  - mdd
+  chart:
+    x: ter
+    y: r1y
+- id: fof
+  label: Fund of funds
+  what: Funds that invest in other mutual funds or ETFs inside India (multi-asset, equity, debt and gold FoFs).
+  suits: One-fund portfolios. Usually you can buy the underlying funds directly for less.
+  match:
+    category:
+    - FoF Domestic
+  subgroup: asset_class
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 3
+    missing: fail
+    why: Shows how the fund mix behaved in more than one market phase.
+    if_skipped: Short, possibly lucky record.
+  - measure: aum
+    op: '>='
+    value: 300
+    missing: fail
+    why: Scale.
+    if_skipped: Merger or closure risk.
+  - measure: ter
+    op: <=
+    value: 1
+    missing: pass
+    why: You also pay the underlying funds' fees, so the FoF's own fee must be low.
+    if_skipped: Double fees.
+  rank_by:
+  - measure: sortino
+    why: Return per unit of downside.
+  - measure: r3a
+    why: Typical 3-year experience.
+  - measure: mdd
+    why: How much it fell in the worst period.
+  skip:
+  - measure: alpha
+    why: Mixed assets, no single fair benchmark.
+  - measure: te
+    why: Not an index fund.
+  check_outside:
+  - What it holds underneath, and the total cost including the underlying funds
+  - 'Tax: FoFs holding less than 65% equity are taxed at your slab rate'
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - vol
+  - mdd
+  - sortino
+  chart:
+    x: vol
+    y: c3
+- id: solution
+  label: Retirement & children
+  what: Solution-oriented funds with a lock-in (retirement, children's) and life-cycle funds that shift from equity to debt as a target year approaches.
+  suits: Goal money you will not touch for 5+ years. Note the 5-year lock-in (or until age 18 for children's funds).
+  match:
+    category:
+    - Retirement Fund
+    - Children's Fund
+    - Life Cycle Fund
+  subgroup: category
+  must_pass:
+  - measure: age
+    op: '>='
+    value: 5
+    missing: fail
+    why: With a lock-in, you need to see how it behaved through a full cycle before committing.
+    if_skipped: You may be locked into an untested fund.
+  - measure: aum
+    op: '>='
+    value: 500
+    missing: fail
+    why: Scale.
+    if_skipped: Merger risk during your lock-in.
+  - measure: ter
+    op: <=
+    value: 1.2
+    missing: pass
+    why: Fees compound over the long holding period.
+    if_skipped: High cost over many years.
+  rank_by:
+  - measure: r3a
+    why: Typical 3-year experience.
+  - measure: sortino
+    why: Return per unit of downside.
+  - measure: mdd
+    why: Worst fall.
+  skip:
+  - measure: te
+    why: Not an index fund.
+  check_outside:
+  - Lock-in period and exit rules
+  - Equity share of the plan you pick (many offer several equity/debt mixes)
+  table_columns:
+  - ter
+  - aum
+  - age
+  - r1y
+  - c3
+  - c5
+  - r3a
+  - vol
+  - mdd
   - sortino
   chart:
     x: vol

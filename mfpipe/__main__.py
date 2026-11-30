@@ -11,10 +11,11 @@ def main():
     p.add_argument("--site", default="site", help="web app folder; data is written to <site>/data")
     p.add_argument("--mode", default="auto", choices=["auto", "mirror", "offline"],
                    help="auto: AMFI first, mirrors as backup; mirror: GitHub mirrors only; offline: no downloads")
+    p.add_argument("--navall-file", help="use a saved AMFI NAVAll.txt instead of downloading it")
     p.add_argument("--no-history", action="store_true", help="skip writing per-fund chart files")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    health = Run(a.store, a.site, a.mode, history=not a.no_history).run()
+    health = Run(a.store, a.site, a.mode, history=not a.no_history, navall_file=a.navall_file).run()
     sys.exit(0 if health["ok"] else 1)
 
 

@@ -32,9 +32,10 @@ class Classifier:
     def std_category(self, raw: str) -> str:
         raw = str(raw or "")
         s = raw.split(" - ", 1)[-1].strip() if " - " in raw else raw.strip()
+        s = re.sub(r"[\u2018\u2019`´]|â€™", "'", s)
         s = self.alias.get(s, s)
         if raw.lower().startswith(("income", "debt")) and s == "Sectoral/ Thematic":
-            s = "Other Debt"
+            s = "Sectoral Debt Fund"
         if raw.lower().startswith("life cycle"):
             s = "Life Cycle Fund"
         return s
@@ -58,6 +59,10 @@ class Classifier:
         if cat == "FoF Overseas" or (passive and self.name_rule(n, "asset") == "International"):
             return "International"
         rl = raw_cat.lower()
+        if "overseas" in rl:
+            return "International"
+        if passive and ("Hybrid" in cat or "hybrid etf" in rl):
+            return "Hybrid"
         if rl.startswith(("debt", "income")) or "Debt" in cat or (passive and self.name_rule(n, "asset") == "Debt"):
             return "Debt"
         if rl.startswith(("hybrid", "solution", "life cycle")):
@@ -151,7 +156,8 @@ def select(master: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     m = m.sort_values(["amc", "core", "prio"])
     one = m.drop_duplicates(["amc", "core"])
     better = set(zip(m[m.prio <= 2].amc, m[m.prio <= 2].core))
-    one = one[~((one.prio >= 3) & one.apply(lambda r: (r.amc, r.core) in better and r.plan.startswith("Growth"), axis=1))]
+    # a plain or Regular "Growth" line is dropped when the same scheme has a Direct (or ETF) line
+    one = one[~((one.prio >= 3) & one.apply(lambda r: (r.amc, r.core) in better, axis=1))]
     return one.drop_duplicates("scheme_code").drop(columns=["prio", "core"])
 
 

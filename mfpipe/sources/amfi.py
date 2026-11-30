@@ -30,6 +30,7 @@ def parse(text: str) -> pd.DataFrame:
     header = None
     scheme_type = category = amc = None
     rows = []
+    text = text.replace("\u00e2\u20ac\u2122", "'").replace("\u2019", "'")   # curly apostrophe, also when mis-decoded
     for raw in text.splitlines():
         line = raw.strip()
         if not line:

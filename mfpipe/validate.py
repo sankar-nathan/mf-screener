@@ -3,14 +3,14 @@ from datetime import date, datetime
 import pandas as pd
 
 
-def run(rows: list[dict], nav: pd.DataFrame, prev_codes: set, today: date, stale_days: int = 4) -> list[dict]:
+def run(rows: list[dict], nav: pd.DataFrame, prev_codes: set, today: date, stale_days: int = 4, min_funds: int = 500) -> list[dict]:
     out = []
 
     def add(check, status, detail):
         out.append({"check": check, "status": status, "detail": detail})
 
     n = len(rows)
-    add("Funds in screener", "fail" if n < 500 else "warn" if n < 1500 else "ok", f"{n} funds")
+    add("Funds in screener", "fail" if n < min_funds else "warn" if n < 3 * min_funds else "ok", f"{n} funds")
     dates = [r["navd"] for r in rows if r.get("navd")]
     # the date most funds are priced on (liquid/overnight funds also publish weekend NAVs)
     latest = pd.Series(dates).mode().max() if dates else None

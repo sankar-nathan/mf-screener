@@ -143,15 +143,18 @@ function subOpts(ft) {
   if (!ft.subgroup) return [];
   const k = subField(ft.subgroup), c = {};
   D.funds.filter(f => f.types.includes(ft.id) && f[k]).forEach(f => c[f[k]] = (c[f[k]] || 0) + 1);
-  return Object.keys(c).filter(x => ft.subgroup !== 'index_name' || c[x] > 1).sort((a, b) => c[b] - c[a]);
+  return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
 }
 function load() {
   cur = FT.find(f => f.id === state.tab) || FT[0];
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.id === 't-' + cur.id));
   $('#ptitle').textContent = cur.label; $('#pdesc').textContent = cur.what; $('#why').href = 'guide.html#' + cur.id;
   const opts = subOpts(cur); $('#subwrap').style.display = opts.length ? '' : 'none';
-  $('#sublbl').textContent = { category: 'Category', index_name: 'Index tracked', asset_class: 'Metal' }[cur.subgroup] || 'Group';
-  $('#sub').innerHTML = (cur.subgroup === 'category' ? '<option value="">All categories</option>' : '') + opts.map(o => `<option>${esc(o)}</option>`).join('');
+  $('#sublbl').textContent = { category: 'Category', index_name: 'Index tracked', asset_class: cur.id === 'gold' ? 'Metal' : 'Asset class' }[cur.subgroup] || 'Group';
+  const allLbl = { category: 'All categories', index_name: 'All indices (compare like with like: pick one)', asset_class: 'All types' }[cur.subgroup] || 'All';
+  $('#sub').innerHTML = `<option value="">${allLbl}</option>` + opts.map(o => `<option>${esc(o)}</option>`).join('');
+  // index tabs open on the most common index so funds are compared with funds tracking the same index
+  if (cur.subgroup === 'index_name' && opts.length) $('#sub').value = opts[0];
   const sv = (state.sub || {})[cur.id]; if (sv != null && (sv === '' || opts.includes(sv))) $('#sub').value = sv;
   const cs = checksOf(cur);
   $('#checks').innerHTML = cs.map((c, i) => { const m = M[c.measure] || { label: c.measure };
@@ -175,7 +178,7 @@ function run() {
   const top = q ? [] : pass.slice(0, 3);
   $('#funnel').innerHTML = q ? `<b>${base.length}</b><span>funds match “${esc(q)}”</span>` : `<b>${base.length}</b><span>funds in this type</span><b>${pass.length}</b><span>pass every check</span>`;
   $('#podium').innerHTML = q ? '<div class="empty" style="grid-column:1/-1">Search results are listed below. Click a fund for its report card, or clear the search to return to the screen.</div>' :
-    top.length ? top.map((f, i) => `<button class="pick p${i + 1}" data-code="${f.code}"><span class="no">${i ? '#' + (i + 1) : '#1 Top pick'} · score ${f._s}${f._unk.length ? ' · no data: ' + esc(f._unk.join(', ')) : ''}</span><span class="nm">${esc(f.n)}</span><dl>${cur.rank_by.slice(0, 3).map(r => r.measure).concat(['aum']).map(k => `<dt>${esc(M[k]?.label || k)}</dt><dd>${fmtk(k, val(f, k, rf))}</dd>`).join('')}</dl></button>`).join('') :
+    top.length ? top.map((f, i) => `<button class="pick p${i + 1}" data-code="${f.code}"><span class="no">${i ? '#' + (i + 1) : '#1 Top pick'} · score ${f._s}${f._unk.length ? ' · no data: ' + esc(f._unk.join(', ')) : ''}</span><span class="nm">${esc(f.n)}</span><dl>${[...new Set(cur.rank_by.slice(0, 3).map(r => r.measure).concat(['aum']))].map(k => `<dt>${esc(M[k]?.label || k)}</dt><dd>${fmtk(k, val(f, k, rf))}</dd>`).join('')}</dl></button>`).join('') :
     '<div class="empty" style="grid-column:1/-1">No fund passes every check. Loosen a limit on the left, or untick a check.</div>';
   document.querySelectorAll('.pick.p1').forEach(e => { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 250) });
   document.querySelectorAll('.pick').forEach(b => b.onclick = () => openFund(+b.dataset.code));

@@ -58,5 +58,8 @@ def evaluate(rows: list[dict], rules: dict, measures: dict) -> None:
             for x, r in xs:
                 p = order.index(x) / (len(order) - 1)
                 pct[id(r)].append(1 - p if better == "low" else p)
+            for r in passing:   # no data for this measure: middle score, so "unknown" never looks best
+                if vals[id(r)].get(m) is None:
+                    pct[id(r)].append(0.5)
         for r in passing:
             r.setdefault("score", {})[ft["id"]] = round(100 * float(np.mean(pct[id(r)]))) if pct[id(r)] else None

@@ -47,7 +47,7 @@ export function screen(ft, funds, M, rf, checks) {
     for (const c of checks) {
       if (!c.on || Number.isNaN(c.value)) continue;
       const v = val(f, c.measure, rf), lbl = (M[c.measure] || {}).label || c.measure;
-      if (v == null) { (c.missing === 'pass' ? f._unk : f._fail).push(lbl + ' (no data)'); continue }
+      if (v == null) { c.missing === 'pass' ? f._unk.push(lbl) : f._fail.push(lbl + ' (no data)'); continue }
       if (c.op === '>=' ? v < c.value : v > c.value) f._fail.push(lbl);
     }
   }
@@ -59,6 +59,8 @@ export function screen(ft, funds, M, rf, checks) {
     if (xs.length < 2) continue;
     const sorted = xs.map(x => x[0]).sort((a, b) => a - b);
     for (const [v, f] of xs) { const p = sorted.indexOf(v) / (sorted.length - 1); parts.get(f).push(low ? 1 - p : p) }
+    // a fund with no data for a ranking measure gets the middle score for it, so "unknown" never looks best
+    for (const f of pass) if (val(f, k, rf) == null) parts.get(f).push(0.5);
   }
   for (const f of pass) { const p = parts.get(f); f._s = p.length ? Math.round(100 * p.reduce((a, b) => a + b, 0) / p.length) : 0 }
   pass.sort((a, b) => b._s - a._s || (b.aum || 0) - (a.aum || 0));

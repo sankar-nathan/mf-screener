@@ -95,3 +95,53 @@ def test_new_amfi_layout_with_plan_and_option_columns():
     m["name"] = m.nav_name.str.split(" - ").str[0]
     picked = set(select(m, config.load("classification")).scheme_code)
     assert picked == {145724, 120401}
+
+
+def test_expense_ratio_name_matching_is_strict():
+    from mfpipe.match import best_matches
+    t = ["Zerodha Case Arbitrage Fund", "Axis Banking and PSU Debt Fund", "Axis Arbitrage Fund",
+         "SBI Equity Savings Fund", "Kotak Global Innovation Overseas Equity Active FoF"]
+    m = best_matches(["Zerodha Arbitrage Fund", "Axis Banking & PSU Debt Fund", "SBI Savings Fund",
+                      "Kotak Global Innovation Overseas Equity Omni FOF"], t)
+    assert m["Zerodha Arbitrage Fund"] == "Zerodha Case Arbitrage Fund"
+    assert m["Axis Banking & PSU Debt Fund"] == "Axis Banking and PSU Debt Fund"
+    assert m["SBI Savings Fund"] is None            # a different fund: no guessing
+    assert m["Kotak Global Innovation Overseas Equity Omni FOF"] is None
+
+
+def test_new_amfi_category_names_are_mapped():
+    c = Classifier(config.load("classification"))
+    assert c.std_category("Income/Debt Oriented Schemes - Ultra Short to Short Term Fund") == "Low Duration Fund"
+    assert c.std_category("Income/Debt Oriented Schemes - Floating Interest Rates Fund") == "Floater Fund"
+    assert c.std_category("Income/Debt Oriented Schemes - Long Term Fund") == "Long Duration Fund"
+    assert c.std_category("Index Funds - Hybrid Fund") == "Index Funds (Hybrid)"
+    assert c.std_category("Solution Oriented Scheme - Childrenâ€™s Fund") == "Children's Fund"
+    assert c.std_category("Income/Debt Oriented Schemes - Sectoral Fund") == "Sectoral Debt Fund"
+
+
+def test_every_category_reaches_a_tab():
+    """Each standard category that AMFI uses must belong to at least one screener tab."""
+    rules = config.load("rules")
+    c = Classifier(config.load("classification"))
+    listed = {x for t in rules["fund_types"] for x in t["match"].get("category", [])}
+    must = ["Equity Schemes - Large Cap Fund", "Income/Debt Oriented Schemes - Credit Risk Fund",
+            "Income/Debt Oriented Schemes - Medium to Long Term Fund", "Income/Debt Oriented Schemes - 10-year Constant Maturity Gilt Fund",
+            "Income/Debt Oriented Schemes - Floating Interest Rates Fund", "Solution Oriented Scheme - Retirement Fund",
+            "Life Cycle Funds - Life Cycle Fund with Maturity of 10 Years", "Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic)",
+            "Hybrid Schemes - Balanced Advantage Fund/ Dynamic Asset Allocation", "Equity Schemes - ELSS- Tax Saver Fund"]
+    for raw in must:
+        assert c.std_category(raw) in listed, raw
+
+
+def test_regular_plan_never_beats_a_bare_direct_line():
+    from mfpipe.universe import select
+    m = pd.DataFrame({"scheme_code": [1, 2, 3], "scheme_type": "Open Ended Schemes", "amc": "A", "category_raw": "Equity Scheme - Value Fund",
+                      "name": "A Value Fund", "nav_name": ["A Value Fund - Regular Plan - GROWTH", "A Value Fund", "A Value Fund - Direct Plan - IDCW"]})
+    assert list(select(m, config.load("classification")).scheme_code) == [2]
+
+
+def test_side_pockets_are_skipped():
+    rx = re.compile(config.load("classification")["exclude_option"], re.I)
+    assert rx.search("Franklin India Credit Risk Fund - Segregated Portfolio 3 (Yes Bank) - Direct Growth Plan")
+    assert rx.search("UTI - Credit Risk Fund ( Segregated - 06032020) - Direct Plan - Growth")
+    assert not rx.search("Nippon India Credit Risk Fund (Existing Number of Segregated Portfolios - 1) - Direct Plan - Growth")

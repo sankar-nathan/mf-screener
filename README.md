@@ -21,7 +21,10 @@ TER / AUM files ──────┘           │
 | `site/` | The web app: `index.html` (screener) and `guide.html` (filter guide). Plain HTML and JS with no build step. |
 | `store/` | The Parquet data store. It is created by the pipeline, kept in the GitHub release, and not committed to git. |
 | `.github/workflows/nightly.yml` | The nightly job. |
-| `tests/` | Unit tests (`python -m pytest -q`). |
+| `tests/` | Unit and end-to-end tests (`python -m pytest -q`). |
+| `tools/audit.py` | Checks every fund against AMFI's NAVAll.txt: correct plan, nothing missing, no duplicates, sensible numbers. Runs every night. |
+| `tools/recompute_check.py` | Recalculates returns and drawdown for every fund independently and compares them. Runs every night. |
+| `tools/ui_check.py` | Browser test of the web app (all tabs, search, report cards, compare, guide, mobile). Run it locally with Playwright. |
 
 ## One-time setup (about 20 minutes)
 
@@ -110,6 +113,17 @@ You need Python 3.12 or newer.
 pip install -r requirements.txt
 python -m mfpipe run --store store --site site --mode auto   # first time: about 10 min, about 2 GB of temp download
 python -m http.server 8000 -d site                            # then open http://localhost:8000
+```
+
+To replay a saved AMFI file instead of downloading it, add `--navall-file NAVAll.txt`.
+
+Run every check locally:
+
+```bash
+python -m pytest -q
+python tools/audit.py NAVAll.txt site --store store
+python tools/recompute_check.py store site
+pip install playwright && python tools/ui_check.py site --chrome "C:/Program Files/Google/Chrome/Application/chrome.exe"
 ```
 
 Modes:
