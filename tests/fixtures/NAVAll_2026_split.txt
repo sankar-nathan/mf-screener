@@ -1,0 +1,14 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+
+Open Ended Schemes(Hybrid Scheme - Arbitrage Fund)
+
+Tata Mutual Fund
+
+145727;INF277K018Q1;-;Tata Arbitrage Fund;Direct Plan;Monthly Payout of Income Distribution cum capital withdrawal option;15.9076;27-Nov-2026
+145724;INF277K017Q3;-;Tata Arbitrage Fund;Direct Plan;Growth Option;16.5587;27-Nov-2026
+145723;INF277K015Q7;-;Tata Arbitrage Fund;Regular Plan;Growth Option;15.5713;27-Nov-2026
+
+Invesco Mutual Fund
+
+130787;INF205K01P68;-;Invesco India Arbitrage Fund;Direct Plan;Annual Bonus;37.8431;27-Nov-2026
+120401;INF205K01KR8;-;Invesco India Arbitrage Fund;Direct Plan;Growth;37.8612;27-Nov-2026

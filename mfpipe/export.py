@@ -52,7 +52,8 @@ def rows_from(df: pd.DataFrame) -> list[dict]:
 def write_site(site: Path, rows: list[dict], rules: dict, measures: dict, health: dict, nav: pd.DataFrame | None):
     data = site / "data"
     data.mkdir(parents=True, exist_ok=True)
-    nav_date = max((r["navd"] for r in rows if r.get("navd")), default=None)
+    ds = [r["navd"] for r in rows if r.get("navd")]
+    nav_date = max(set(ds), key=lambda d: (ds.count(d), d)) if ds else None   # date most funds are priced on
     latest = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "nav_date": nav_date,
               "count": len(rows), "keys": KEYS, "rows": [[r.get(k) for k in KEYS] for r in rows]}
     (data / "latest.json").write_text(json.dumps(latest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

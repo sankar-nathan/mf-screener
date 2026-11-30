@@ -19,6 +19,8 @@ COLS = {
     "isin div payout/ isin growth": "isin_growth",
     "isin div payout/isin growth": "isin_growth",
     "isin div reinvestment": "isin_reinv",
+    "plan": "plan_part",
+    "option": "option_part",
     "net asset value": "nav",
     "date": "date",
 }
@@ -51,6 +53,12 @@ def parse(text: str) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     if df.empty:
         return df
+    # Since Nov 2026 AMFI splits the name into "Scheme Name;Plan;Option".
+    # Join them back so "Direct", "Growth", "IDCW" stay visible to plan selection.
+    parts = [c for c in ("name", "plan_part", "option_part") if c in df]
+    if len(parts) > 1:
+        df["name"] = df[parts].fillna("").apply(lambda r: " - ".join(x.strip() for x in r if x and x.strip()), axis=1)
+        df = df.drop(columns=[c for c in ("plan_part", "option_part") if c in df])
     df["scheme_code"] = df["scheme_code"].astype("int64")
     df["nav"] = pd.to_numeric(df["nav"].str.replace(",", ""), errors="coerce")
     df["date"] = pd.to_datetime(df["date"], format="%d-%b-%Y", errors="coerce").dt.date

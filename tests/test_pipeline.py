@@ -84,3 +84,14 @@ def test_store_dedupe_newest_wins(tmp_path):
     st.append_nav(pd.DataFrame({"scheme_code": [1], "date": ["2026-11-26"], "nav": [11.5]}))
     df = st.load_nav()
     assert len(df) == 2 and df.nav.iloc[-1] == 11.5
+
+
+def test_new_amfi_layout_with_plan_and_option_columns():
+    """Nov 2026: AMFI split 'Scheme Name' into Scheme Name;Plan;Option. The Direct Growth code must still win."""
+    from mfpipe.universe import select
+    df = amfi.parse((FIX / "NAVAll_2026_split.txt").read_text())
+    assert df.set_index("scheme_code").loc[145724, "name"] == "Tata Arbitrage Fund - Direct Plan - Growth Option"
+    m = df.rename(columns={"name": "nav_name"})
+    m["name"] = m.nav_name.str.split(" - ").str[0]
+    picked = set(select(m, config.load("classification")).scheme_code)
+    assert picked == {145724, 120401}
